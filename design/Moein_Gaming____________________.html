@@ -1,0 +1,453 @@
+<!DOCTYPE html><html lang="fa" dir="rtl"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Moein Gaming — فروشگاه و محصولات</title>
+<meta name="description" content="فروشگاه رسمی تجهیزات گیمینگ معین؛ کیبوردهای مکانیکی، ماوس‌های فوق‌سبک ای‌اسپورت، هدست و مانیتورهای ۳۶۰ هرتز با گارانتی اصالت.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;family=Lalezar&amp;family=Vazirmatn:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#111111;
+  --muted:#4a5060;
+  --muted2:#646b7d;
+  --cobalt:#2f63ff;
+  --cobalt-dark:#1f4fe0;
+  --surface:#f7f8fc;
+  --line:#d9dbe0;
+  --border:#e4e7f0;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#fff;scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:#fff;color:var(--ink);font-family:'Vazirmatn',system-ui,sans-serif;direction:rtl;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+button,input,select{font-family:inherit}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+.disp{font-family:'Lalezar','Vazirmatn',sans-serif;font-weight:400}
+
+/* ---------- HEADER ---------- */
+.topbar{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.topbar-in{max-width:1312px;margin:0 auto;padding:16px 40px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.logo{display:inline-flex;align-items:center;gap:10px;direction:ltr}
+.logo svg{width:38px;height:auto;display:block}
+.logo-text{font-family:'JetBrains Mono',monospace;font-weight:500;font-size:13px;letter-spacing:.14em;color:var(--ink)}
+.nav{display:flex;align-items:center;gap:28px;list-style:none}
+.nav a{font-size:14px;font-weight:500;color:var(--muted);transition:color .2s;position:relative;padding:4px 0}
+.nav a:hover,.nav a.active{color:var(--ink);font-weight:700}
+.nav a.active::after{content:"";position:absolute;right:0;left:0;bottom:-2px;height:2px;background:var(--cobalt);border-radius:2px}
+.cart-btn{display:inline-flex;align-items:center;gap:10px;height:40px;padding:0 18px;border-radius:999px;border:1.5px solid var(--ink);background:#fff;color:var(--ink);font-size:13px;font-weight:600;cursor:pointer;transition:all .2s}
+.cart-btn:hover{background:var(--ink);color:#fff}
+.cart-count{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--cobalt);color:#fff;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500}
+
+/* ---------- STORE HERO ---------- */
+.store-hero{max-width:1312px;margin:0 auto;padding:56px 40px 44px;display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center}
+.over{font-size:14px;font-weight:700;color:var(--cobalt);margin-bottom:10px}
+.hero-title{font-family:'Lalezar','Vazirmatn',sans-serif;font-size:clamp(42px,5vw,74px);line-height:1.05;color:var(--ink);margin-bottom:18px}
+.hero-lede{font-size:16px;line-height:1.8;color:var(--muted);max-width:540px;margin-bottom:28px}
+.trust-row{display:flex;flex-wrap:wrap;gap:20px;padding-top:20px;border-top:1px solid var(--line)}
+.trust-item{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;color:var(--ink)}
+.trust-dot{width:8px;height:8px;border-radius:50%;background:var(--cobalt);flex:none}
+
+.bundle-card{position:relative;background:#111;color:#fff;border-radius:18px;overflow:hidden;padding:28px;display:flex;flex-direction:column;justify-content:space-between;min-height:320px;border:1px solid #222}
+.bundle-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.38;pointer-events:none}
+.bundle-grad{position:absolute;inset:0;background:linear-gradient(180deg,rgba(17,17,17,.35) 0%,rgba(17,17,17,.92) 70%,#111 100%);pointer-events:none}
+.bundle-top{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.bundle-badge{display:inline-flex;align-items:center;padding:6px 12px;border-radius:999px;background:var(--cobalt);color:#fff;font-size:12px;font-weight:600}
+.bundle-code{font-family:'JetBrains Mono',monospace;font-size:11px;color:rgba(255,255,255,.7);letter-spacing:.08em}
+.bundle-body{position:relative;z-index:1;margin-top:48px}
+.bundle-body h2{font-family:'Lalezar','Vazirmatn',sans-serif;font-size:32px;line-height:1.15;margin-bottom:8px}
+.bundle-body p{font-size:13.5px;line-height:1.7;color:rgba(255,255,255,.76);margin-bottom:20px}
+.bundle-foot{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.bundle-price{font-size:18px;font-weight:800;color:#fff}
+.bundle-price small{display:block;font-size:12px;font-weight:400;color:rgba(255,255,255,.6);text-decoration:line-through}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 20px;border-radius:999px;border:1.5px solid var(--cobalt);font-size:13px;font-weight:600;cursor:pointer;transition:all .2s}
+.btn.fill{background:var(--cobalt);color:#fff}
+.btn.fill:hover{background:var(--cobalt-dark);border-color:var(--cobalt-dark)}
+
+/* ---------- CONTROLS ---------- */
+.controls-wrap{max-width:1312px;margin:0 auto;padding:12px 40px 28px}
+.controls{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:18px 20px;background:var(--surface);border:1px solid var(--border);border-radius:14px}
+.cats{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cat-pill{border:1px solid var(--border);background:#fff;color:var(--muted);border-radius:999px;padding:8px 16px;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s}
+.cat-pill.active,.cat-pill:hover{border-color:var(--cobalt);background:var(--cobalt);color:#fff}
+.search-sort{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.search-input{height:38px;min-width:220px;padding:0 14px;border-radius:10px;border:1px solid #d4d8e4;background:#fff;font-size:13px;color:var(--ink);outline:none}
+.search-input:focus{border-color:var(--cobalt);box-shadow:0 0 0 3px rgba(47,99,255,.12)}
+.sort-select{height:38px;padding:0 12px;border-radius:10px;border:1px solid #d4d8e4;background:#fff;font-size:13px;color:var(--ink);outline:none;cursor:pointer}
+
+/* ---------- PRODUCT GRID ---------- */
+.catalog{max-width:1312px;margin:0 auto;padding:0 40px 88px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.pcard{background:#fff;border:1px solid var(--border);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;transition:transform .25s,box-shadow .25s,border-color .25s}
+.pcard:hover{transform:translateY(-3px);border-color:#c4cde4;box-shadow:0 14px 30px rgba(17,17,17,.06)}
+.pimg-wrap{position:relative;aspect-ratio:4/3;background:#f3f5fa;overflow:hidden}
+.pimg-wrap img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s ease}
+.pcard:hover .pimg-wrap img{transform:scale(1.04)}
+.ptag{position:absolute;top:14px;right:14px;padding:5px 11px;border-radius:999px;background:rgba(17,17,17,.84);color:#fff;font-size:11px;font-weight:600;backdrop-filter:blur(6px)}
+.ptag.cobalt{background:var(--cobalt)}
+.pbody{padding:20px 22px 22px;display:flex;flex-direction:column;flex:1}
+.pspec{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--cobalt);letter-spacing:.04em;margin-bottom:6px;direction:ltr;text-align:right}
+.ptitle{font-size:18px;font-weight:800;color:var(--ink);line-height:1.35;margin-bottom:8px}
+.pdesc{font-size:13.5px;line-height:1.7;color:var(--muted2);margin-bottom:20px;flex:1}
+.pfoot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:16px;border-top:1px solid var(--border)}
+.pprice{font-size:17px;font-weight:800;color:var(--ink)}
+.pprice span{font-size:12px;font-weight:500;color:var(--muted2);margin-right:3px}
+.add-btn{height:38px;padding:0 16px;border-radius:999px;border:1.5px solid var(--cobalt);background:transparent;color:var(--cobalt);font-size:12.5px;font-weight:700;cursor:pointer;transition:all .2s}
+.add-btn:hover,.add-btn.added{background:var(--cobalt);color:#fff}
+
+.empty-state{display:none;text-align:center;padding:64px 20px;color:var(--muted2);font-size:15px}
+.empty-state.show{display:block}
+
+/* ---------- CART DRAWER ---------- */
+.drawer-backdrop{position:fixed;inset:0;z-index:80;background:rgba(17,17,17,.45);opacity:0;pointer-events:none;transition:opacity .25s}
+.drawer-backdrop.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;left:0;bottom:0;z-index:90;width:min(420px,100vw);background:#fff;box-shadow:12px 0 40px rgba(0,0,0,.18);transform:translateX(-100%);transition:transform .3s cubic-bezier(.2,.7,.2,1);display:flex;flex-direction:column}
+.drawer.open{transform:translateX(0)}
+.drawer-head{padding:22px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.drawer-head h3{font-size:18px;font-weight:800}
+.close-btn{width:34px;height:34px;border-radius:50%;border:1px solid var(--border);background:#fff;font-size:18px;cursor:pointer;display:grid;place-items:center}
+.drawer-items{flex:1;overflow-y:auto;padding:20px 24px;display:flex;flex-direction:column;gap:16px}
+.citem{display:flex;gap:14px;align-items:center;padding-bottom:16px;border-bottom:1px solid var(--border)}
+.citem img{width:64px;height:52px;object-fit:cover;border-radius:8px;background:#f3f5fa;flex:none}
+.citem-info{flex:1}
+.citem-title{font-size:14px;font-weight:700;margin-bottom:4px}
+.citem-price{font-size:13px;color:var(--cobalt);font-weight:600}
+.qty-ctrl{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:999px;padding:3px 8px}
+.qty-ctrl button{border:0;background:none;font-size:15px;font-weight:700;cursor:pointer;padding:0 4px;color:var(--ink)}
+.drawer-foot{padding:20px 24px;border-top:1px solid var(--border);background:var(--surface)}
+.total-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;font-size:15px;font-weight:700}
+.checkout-ok{display:none;margin-top:12px;padding:12px;border-radius:10px;background:rgba(47,99,255,.1);color:var(--cobalt-dark);font-size:13px;font-weight:600;text-align:center}
+.checkout-ok.show{display:block}
+
+/* ---------- FOOTER ---------- */
+.footer{background:#111;color:#fff;padding:32px 40px}
+.footer-inner{max-width:1312px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.footer-brand{font-family:'JetBrains Mono',monospace;font-size:13px;letter-spacing:.12em;direction:ltr}
+.footer-copy{font-size:13px;color:rgba(255,255,255,.6)}
+
+@media (max-width:1024px){
+  .store-hero{grid-template-columns:1fr;gap:32px}
+  .grid{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:680px){
+  .topbar-in,.store-hero,.controls-wrap,.catalog,.footer{padding-left:20px;padding-right:20px}
+  .nav{display:none}
+  .grid{grid-template-columns:1fr}
+  .search-input{min-width:0;width:100%}
+  .search-sort{width:100%}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="logo" href="MoeinGaming.html" aria-label="Moein Gaming">
+      <svg viewBox="0 0 48 32" aria-hidden="true">
+        <path fill="#111" d="M0 32V0h8.5l8.5 14.5L25.5 0H34v32h-7.5V12.5L17 28h-.1L7.5 12.5V32H0z"></path>
+        <path fill="#2f63ff" d="M38 0h10v10H38zM38 14h10v18H38z"></path>
+      </svg>
+      <span class="logo-text">MOEIN</span>
+    </a>
+    <nav aria-label="منوی فروشگاه">
+      <ul class="nav">
+        <li><a href="MoeinGaming.html">صفحه اصلی</a></li>
+        <li><a class="active" href="#catalog">فروشگاه تجهیزات</a></li>
+        <li><a href="MoeinAds.html">تبلیغات و تعرفه</a></li>
+        <li><a href="MoeinAccount.html">حساب کاربری</a></li>
+      </ul>
+    </nav>
+    <button type="button" class="cart-btn" id="openCartBtn">
+      <span>سبد خرید</span>
+      <span class="cart-count" id="cartCount">0</span>
+    </button>
+  </div>
+</header>
+
+<section class="store-hero">
+  <div>
+    <p class="over">فروشگاه رسمی تجهیزات معین</p>
+    <h1 class="hero-title">سخت‌افزار آماده رقابت، تست‌شده در استیج</h1>
+    <p class="hero-lede">تمامی تجهیزات گیمینگ فروشگاه معین مستقیماً برای پاسخ‌گویی سریع، تاخیر نزدیک به صفر و دوام در تورنمنت‌های سنگین انتخاب و بررسی شده‌اند.</p>
+    <div class="trust-row">
+      <div class="trust-item"><span class="trust-dot"></span>ارسال فوری تهران و سراسر کشور</div>
+      <div class="trust-item"><span class="trust-dot"></span>۱۸ ماه گارانتی تعویض معین</div>
+      <div class="trust-item"><span class="trust-dot"></span>تضمین اصالت کالا</div>
+    </div>
+  </div>
+  <article class="bundle-card">
+    <img class="bundle-bg" src="https://lh3.googleusercontent.com/aida/ALJJyrClmGPyhMFdy9fTnrU_SIdR9Ox7y5psqwRR7LWXVTATlOxepn99VoRBjZ-a3BmiKuOrzzt72gWdVDAN4GMU9d7dEp_CNQMiv4FM36_AoYSPkTKzlgMrHkCpU0eg5NIy1dTzvwcN-3xHOU_3CiPRrzCblJzHjhOWexWLkXm8xgG6sby9NvCVmbv0icOrtfCgN5F3uCC7uOHG4dwYEYnjZB2KM9HFMh-2jrzQkPFEY0DyEbEY-kFZL00s" alt="پکیج تجهیزات کامل گیمینگ معین" data-stitch-original-src="a8402b1d6f064037===../../images/gaming_studio.jpg">
+    <div class="bundle-grad"></div>
+    <div class="bundle-top">
+      <span class="bundle-badge">پیشنهاد ویژه تورنمنت</span>
+      <span class="bundle-code">PRO-KIT // 2026</span>
+    </div>
+    <div class="bundle-body">
+      <h2>پکیج کامل رقابت معین</h2>
+      <p>ترکیب کیبورد مکانیکی ۶۵٪، ماوس فوق‌سبک ۳۹ گرمی و هدست بی‌سیم تاخیرصفر با ۱۵٪ تخفیف پکیج.</p>
+      <div class="bundle-foot">
+        <div class="bundle-price">
+          <small>۲۹,۸۰۰,۰۰۰ تومان</small>
+          ۲۵,۳۰۰,۰۰۰ تومان
+        </div>
+        <button type="button" class="btn fill add-btn" data-id="pro-kit">افزودن پکیج به سبد</button>
+      </div>
+    </div>
+  </article>
+</section>
+
+<section class="controls-wrap" id="catalog">
+  <div class="controls">
+    <div class="cats" id="catPills">
+      <button type="button" class="cat-pill active" data-cat="all">همه محصولات</button>
+      <button type="button" class="cat-pill" data-cat="keyboard">کیبورد مکانیکی</button>
+      <button type="button" class="cat-pill" data-cat="mouse">ماوس گیمینگ</button>
+      <button type="button" class="cat-pill" data-cat="headset">هدست و صدا</button>
+      <button type="button" class="cat-pill" data-cat="monitor">مانیتور</button>
+    </div>
+    <div class="search-sort">
+      <input type="search" id="searchInput" class="search-input" placeholder="جستجو در تجهیزات...">
+      <select id="sortSelect" class="sort-select" aria-label="مرتب‌سازی">
+        <option value="featured">پیشنهاد معین</option>
+        <option value="asc">ارزان‌ترین</option>
+        <option value="desc">گران‌ترین</option>
+      </select>
+    </div>
+  </div>
+</section>
+
+<main class="catalog">
+  <div class="grid" id="productGrid"></div>
+  <div class="empty-state" id="emptyState">محصولی با این فیلتر پیدا نشد. فیلترها را تغییر دهید.</div>
+</main>
+
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<aside class="drawer" id="cartDrawer" aria-label="سبد خرید">
+  <div class="drawer-head">
+    <h3>سبد خرید شما</h3>
+    <button type="button" class="close-btn" id="closeCartBtn" aria-label="بستن">×</button>
+  </div>
+  <div class="drawer-items" id="cartItems">
+    <p style="color:var(--muted2);font-size:14px">سبد خرید شما هنوز خالی است.</p>
+  </div>
+  <div class="drawer-foot">
+    <div class="total-row">
+      <span>جمع کل</span>
+      <span id="cartTotal">۰ تومان</span>
+    </div>
+    <button type="button" class="btn fill" id="checkoutBtn" style="width:100%">ثبت نهایی سفارش</button>
+    <div class="checkout-ok" id="checkoutOk">سفارش شما ثبت شد! کد پیگیری به زودی برای شما ارسال می‌شود.</div>
+  </div>
+</aside>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">MOEIN GAMING</div>
+    <p class="footer-copy">© ۲۰۲۵ معین گیمینگ — فروشگاه رسمی تجهیزات ای‌اسپورت</p>
+  </div>
+</footer>
+
+<script data-stitch-original-script="b058bc00eb8afb57===../../images/gear_keyboard.jpg|||3fe1d0c08db54298===../../images/gear_mouse.jpg|||22c89f2ee23ac33d===../../images/gear_headset.jpg|||2a3457b32d71cf34===../../images/gear_monitor.jpg|||b058bc00eb8afb57===../../images/gear_keyboard.jpg|||3fe1d0c08db54298===../../images/gear_mouse.jpg|||a8402b1d6f064037===../../images/gaming_studio.jpg">
+(()=>{
+const PRODUCTS = [
+  {
+    id:'kb-apex65',
+    title:'کیبورد مکانیکی Moein Apex 65',
+    cat:'keyboard',
+    spec:'RAPID TRIGGER 0.1MM · ALUMINUM CNC',
+    desc:'سوئیچ‌های مگنتی قابل تنظیم با بدنه تمام آلومینیوم و تاخیر ورودی کمتر از ۰.۲ میلی‌ثانیه.',
+    price:9800000,
+    tag:'پرفروش',
+    tagCobalt:true,
+    img:'https://lh3.googleusercontent.com/aida/ALJJyrDqWf6ebMqeoR-UiWAcP33wxUL0Ic52ItLJSr1kGQpuIc4IfdPP9oJI6U-5P1ZiWWqOFqaZRjVohXPlyz16nDFGbgik-UEaOaYi3aUfF8RBGYbMH31QYixW1_AzhBJEVD29vFswYLbfq_b354RWF_rnFlXemA_KREO55fS2ZdPhwv0nUbsuV9JqhOt4kptgCwvJFGpCR2TszBsxaj5Ni1R6Qu63NxQvJXrLLRRo07er9Gh3x9zxgsI'
+  },
+  {
+    id:'ms-aero39',
+    title:'ماوس بی‌سیم Moein Aero 39g',
+    cat:'mouse',
+    spec:'39G ULTRALIGHT · 8KHZ POLLING',
+    desc:'طراحی ارگونومیک فوق‌سبک با سنسور PAW3950 و دانگل ۸۰۰۰ هرتز برای شلیک‌های دقیق.',
+    price:7400000,
+    tag:'موجود',
+    tagCobalt:false,
+    img:'https://lh3.googleusercontent.com/aida/ALJJyrDCMFWwIE8vE3pc7n4rrtt3ZFTrhGnIhfIvNXRMtWJgLKXTHlwcUvnS6UAVylkSRFPAXzTe_dUokoUp4QH15oZwJrG3s0JA3vRUmOLlNrWqohyUP_UH7vk_UOPWfrJD1-gxyrtZG6OOf8KTxMW4KCz3IfPn4n8R-stdX_ojNQLbBYBwEqn0rxrZYyZ88mH2MjrXDcg8MRTcbY20V3pyHn2sHFtgqBVaSOyKy-kwJ3KOQWGCh20'
+  },
+  {
+    id:'hs-pulse',
+    title:'هدست ای‌اسپورت Moein Pulse Pro',
+    cat:'headset',
+    spec:'2.4GHZ LOW-LATENCY · 50MM TITANIUM',
+    desc:'تفکیک صدای فضایی دقیق برای تشخیص جای پای حریف همراه با میکروفون حذف نویز.',
+    price:8200000,
+    tag:'جدید',
+    tagCobalt:true,
+    img:'https://lh3.googleusercontent.com/aida/ALJJyrD-X9dZ7sTvD69E4ih2vY9-SvfdEE9IdDMBEcIC-W5vOnEI2c8l3aoa3MIIDx8YRXntED6Ox8OTZH2gtWg7NTD31TUcdP5TZT8L8JUb8pqHydEKJim-HIUQcwmX0ThRPrtgseE25MpYQTOr2zMkOiztLySKsmRf7n68MJu8BDdCBjEqHnuqqWO5U2qgj9fS2EFyiaZQn5l9ffiAnlEbamuxxClPB5Ck1yXBHUVuCEl_YZ6_coVmKA'
+  },
+  {
+    id:'mn-oled360',
+    title:'مانیتور ۲۷ اینچ OLED 360Hz',
+    cat:'monitor',
+    spec:'27" QHD OLED · 360HZ · 0.03MS',
+    desc:'پنل OLED فوق‌سریع با نرخ نوسازی ۳۶۰ هرتز و زمان پاسخ‌گویی آنی برای بازی‌های رقابتی.',
+    price:46500000,
+    tag:'سطح تورنمنت',
+    tagCobalt:true,
+    img:'https://lh3.googleusercontent.com/aida/ALJJyrCGbjb27Fap2GPBotZ6Na9E6V6joGIyJ3OdX6096j6JuLSiWoQBS5hxPmuB65GMBH24trESLxCOv4bZn1WJV83EtPrhpMshwjRqsRy3DUqfKYjAFEA1Nyq7vK2mEGRWPGzRqkUDFMgM7vEoIxHAlVOBaDbee2Ktqr2_v4kmDFpA4pm-7S3mMFF9dnAOiwjol_43LCBt3d3RTtbhpwHu4TU1OPZyHXuWGThYI9JYqgppC5Yka6nrOQ'
+  },
+  {
+    id:'kb-tkl-cobalt',
+    title:'کیبورد TKL نسخه کوبالت',
+    cat:'keyboard',
+    spec:'HOT-SWAPPABLE · PBT KEYCAPS · 4KHZ',
+    desc:'چیدمان ۸۰٪ مناسب میزهای تورنمنت با کلیدهای PBT دبل‌شات و فوم آکوستیک سه‌لایه.',
+    price:7900000,
+    tag:'موجود',
+    tagCobalt:false,
+    img:'https://lh3.googleusercontent.com/aida/ALJJyrDqWf6ebMqeoR-UiWAcP33wxUL0Ic52ItLJSr1kGQpuIc4IfdPP9oJI6U-5P1ZiWWqOFqaZRjVohXPlyz16nDFGbgik-UEaOaYi3aUfF8RBGYbMH31QYixW1_AzhBJEVD29vFswYLbfq_b354RWF_rnFlXemA_KREO55fS2ZdPhwv0nUbsuV9JqhOt4kptgCwvJFGpCR2TszBsxaj5Ni1R6Qu63NxQvJXrLLRRo07er9Gh3x9zxgsI'
+  },
+  {
+    id:'ms-pro-grip',
+    title:'ماوس سیمی و بی‌سیم Moein Striker',
+    cat:'mouse',
+    spec:'49G · OPTICAL SWITCHES · PARACORD',
+    desc:'ساخته‌شده برای گریپ چنگالی با اسکیت‌های PTFE خالص و شارژدهی ۹۰ ساعته.',
+    price:6100000,
+    tag:'موجود',
+    tagCobalt:false,
+    img:'https://lh3.googleusercontent.com/aida/ALJJyrDCMFWwIE8vE3pc7n4rrtt3ZFTrhGnIhfIvNXRMtWJgLKXTHlwcUvnS6UAVylkSRFPAXzTe_dUokoUp4QH15oZwJrG3s0JA3vRUmOLlNrWqohyUP_UH7vk_UOPWfrJD1-gxyrtZG6OOf8KTxMW4KCz3IfPn4n8R-stdX_ojNQLbBYBwEqn0rxrZYyZ88mH2MjrXDcg8MRTcbY20V3pyHn2sHFtgqBVaSOyKy-kwJ3KOQWGCh20'
+  },
+  {
+    id:'pro-kit',
+    title:'پکیج کامل رقابت معین',
+    cat:'all',
+    spec:'KEYBOARD + MOUSE + HEADSET BUNDLE',
+    desc:'پکیج کامل مسابقات شامل کیبورد Apex 65، ماوس Aero 39g و هدست Pulse Pro.',
+    price:25300000,
+    tag:'۱۵٪ تخفیف',
+    tagCobalt:true,
+    img:'https://lh3.googleusercontent.com/aida/ALJJyrClmGPyhMFdy9fTnrU_SIdR9Ox7y5psqwRR7LWXVTATlOxepn99VoRBjZ-a3BmiKuOrzzt72gWdVDAN4GMU9d7dEp_CNQMiv4FM36_AoYSPkTKzlgMrHkCpU0eg5NIy1dTzvwcN-3xHOU_3CiPRrzCblJzHjhOWexWLkXm8xgG6sby9NvCVmbv0icOrtfCgN5F3uCC7uOHG4dwYEYnjZB2KM9HFMh-2jrzQkPFEY0DyEbEY-kFZL00s',
+    hiddenFromGrid:true
+  }
+];
+
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const grid=$('#productGrid'), empty=$('#emptyState');
+let activeCat='all', searchQ='', sortBy='featured';
+const cart=new Map();
+
+const fmtPrice=n=>n.toLocaleString('fa-IR');
+
+function renderGrid(){
+  let list=PRODUCTS.filter(p=>!p.hiddenFromGrid);
+  if(activeCat!=='all') list=list.filter(p=>p.cat===activeCat);
+  if(searchQ.trim()){
+    const q=searchQ.trim().toLowerCase();
+    list=list.filter(p=>p.title.toLowerCase().includes(q)||p.spec.toLowerCase().includes(q)||p.desc.toLowerCase().includes(q));
+  }
+  if(sortBy==='asc') list=[...list].sort((a,b)=>a.price-b.price);
+  if(sortBy==='desc') list=[...list].sort((a,b)=>b.price-a.price);
+
+  grid.innerHTML=list.map(p=>`
+    <article class="pcard">
+      <div class="pimg-wrap">
+        <img src="${p.img}" alt="${p.title}">
+        <span class="ptag ${p.tagCobalt?'cobalt':''}">${p.tag}</span>
+      </div>
+      <div class="pbody">
+        <div class="pspec">${p.spec}</div>
+        <h2 class="ptitle">${p.title}</h2>
+        <p class="pdesc">${p.desc}</p>
+        <div class="pfoot">
+          <div class="pprice">${fmtPrice(p.price)}<span>تومان</span></div>
+          <button type="button" class="add-btn ${cart.has(p.id)?'added':''}" data-id="${p.id}">
+            ${cart.has(p.id)?'در سبد خرید ✓':'افزودن به سبد'}
+          </button>
+        </div>
+      </div>
+    </article>
+  `).join('');
+  empty.classList.toggle('show', list.length===0);
+}
+
+function renderCart(){
+  let count=0, total=0;
+  const rows=[];
+  cart.forEach((qty,id)=>{
+    const p=PRODUCTS.find(x=>x.id===id);
+    if(!p) return;
+    count+=qty; total+=p.price*qty;
+    rows.push(`
+      <div class="citem">
+        <img src="${p.img}" alt="${p.title}">
+        <div class="citem-info">
+          <div class="citem-title">${p.title}</div>
+          <div class="citem-price">${fmtPrice(p.price*qty)} تومان</div>
+        </div>
+        <div class="qty-ctrl">
+          <button type="button" data-act="dec" data-id="${id}">−</button>
+          <span>${qty.toLocaleString('fa-IR')}</span>
+          <button type="button" data-act="inc" data-id="${id}">+</button>
+        </div>
+      </div>
+    `);
+  });
+  $('#cartCount').textContent=count.toLocaleString('fa-IR');
+  $('#cartTotal').textContent=fmtPrice(total)+' تومان';
+  $('#cartItems').innerHTML=rows.length?rows.join(''):'<p style="color:var(--muted2);font-size:14px">سبد خرید شما هنوز خالی است.</p>';
+  renderGrid();
+}
+
+function openDrawer(){
+  $('#drawerBackdrop').classList.add('open');
+  $('#cartDrawer').classList.add('open');
+}
+function closeDrawer(){
+  $('#drawerBackdrop').classList.remove('open');
+  $('#cartDrawer').classList.remove('open');
+}
+
+document.addEventListener('click',e=>{
+  const add=e.target.closest('.add-btn');
+  if(add){
+    const id=add.dataset.id;
+    cart.set(id,(cart.get(id)||0)+1);
+    $('#checkoutOk').classList.remove('show');
+    renderCart();
+    return;
+  }
+  const qbtn=e.target.closest('.qty-ctrl button');
+  if(qbtn){
+    const id=qbtn.dataset.id, act=qbtn.dataset.act, cur=cart.get(id)||0;
+    if(act==='inc') cart.set(id,cur+1);
+    else if(cur<=1) cart.delete(id);
+    else cart.set(id,cur-1);
+    renderCart();
+  }
+});
+
+$$('#catPills .cat-pill').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    $$('#catPills .cat-pill').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    activeCat=btn.dataset.cat;
+    renderGrid();
+  });
+});
+$('#searchInput').addEventListener('input',e=>{searchQ=e.target.value; renderGrid();});
+$('#sortSelect').addEventListener('change',e=>{sortBy=e.target.value; renderGrid();});
+$('#openCartBtn').addEventListener('click',openDrawer);
+$('#closeCartBtn').addEventListener('click',closeDrawer);
+$('#drawerBackdrop').addEventListener('click',closeDrawer);
+$('#checkoutBtn').addEventListener('click',()=>{
+  if(!cart.size) return;
+  cart.clear();
+  renderCart();
+  $('#checkoutOk').classList.add('show');
+});
+
+renderGrid();
+})();
+</script>
+
+
+</body></html>

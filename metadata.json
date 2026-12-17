@@ -1,0 +1,8 @@
+{
+  "name": "Moein Gaming — معین گیمینگ",
+  "description": "معین گیمینگ؛ تورنمنت‌های حرفه‌ای، سرورهای پرسرعت، فروشگاه تجهیزات، تبلیغات روبیکا و پنل کاربری گیمرها.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

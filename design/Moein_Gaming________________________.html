@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Moein Gaming — تعرفه و سفارش تبلیغات</title>
+<meta name="description" content="تعرفه رسمی تبلیغات چنل روبیکا Moein_x_karimi و ساخت متن آماده سفارش برای ارسال به ادمین تبلیغات Moeinx_ads.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Lalezar&family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#111111;
+  --muted:#4a5060;
+  --muted2:#646b7d;
+  --cobalt:#2f63ff;
+  --cobalt-dark:#1f4fe0;
+  --surface:#f7f8fc;
+  --line:#d9dbe0;
+  --border:#e4e7f0;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#fff;scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:#fff;color:var(--ink);font-family:'Vazirmatn',system-ui,sans-serif;direction:rtl;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font-family:inherit}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+
+/* ---------- HEADER ---------- */
+.topbar{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.topbar-in{max-width:1312px;margin:0 auto;padding:16px 40px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.logo{display:inline-flex;align-items:center;gap:10px;direction:ltr}
+.logo svg{width:38px;height:auto;display:block}
+.logo-text{font-family:'JetBrains Mono',monospace;font-weight:500;font-size:13px;letter-spacing:.14em;color:var(--ink)}
+.nav{display:flex;align-items:center;gap:24px;list-style:none}
+.nav a{font-size:14px;font-weight:500;color:var(--muted);transition:color .2s;position:relative;padding:4px 0}
+.nav a:hover,.nav a.active{color:var(--ink);font-weight:700}
+.nav a.active::after{content:"";position:absolute;right:0;left:0;bottom:-2px;height:2px;background:var(--cobalt);border-radius:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:42px;padding:0 22px;border-radius:999px;border:1.5px solid var(--cobalt);font-size:13.5px;font-weight:600;cursor:pointer;transition:all .2s}
+.btn.fill{background:var(--cobalt);color:#fff}
+.btn.fill:hover{background:var(--cobalt-dark);border-color:var(--cobalt-dark)}
+.btn.line{background:transparent;color:var(--cobalt)}
+.btn.line:hover{background:var(--cobalt);color:#fff}
+
+/* ---------- HERO ---------- */
+.ads-hero{max-width:1312px;margin:0 auto;padding:52px 40px 36px;display:grid;grid-template-columns:1.15fr .85fr;align-items:center;gap:32px}
+.over{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:rgba(47,99,255,.08);color:var(--cobalt);font-size:13px;font-weight:700;margin-bottom:14px}
+.hero-title{font-family:'Lalezar','Vazirmatn',sans-serif;font-size:clamp(40px,4.8vw,68px);line-height:1.06;color:var(--ink);margin-bottom:14px}
+.hero-title b{font-weight:400;color:var(--cobalt)}
+.hero-lede{font-size:16px;line-height:1.8;color:var(--muted);max-width:580px}
+.channel-box{background:#111;color:#fff;border-radius:16px;padding:24px 28px;min-width:0;display:flex;flex-direction:column;gap:10px}
+.channel-box .lbl{font-size:12px;color:rgba(255,255,255,.65)}
+.channel-box .url{font-family:'JetBrains Mono',monospace;font-size:13.5px;color:#82a2ff;direction:ltr;text-align:right;word-break:break-all}
+.channel-box .url:hover{text-decoration:underline}
+
+/* ---------- PRICING ---------- */
+.wrap{max-width:1312px;margin:0 auto;padding:12px 40px 88px}
+.sec-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.sec-title{font-family:'Lalezar','Vazirmatn',sans-serif;font-size:32px;color:var(--ink)}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:24px}
+.plan{background:#fff;border:1.5px solid var(--border);border-radius:16px;padding:24px;cursor:pointer;transition:all .2s;display:flex;flex-direction:column;gap:10px;position:relative}
+.plan:hover{border-color:#9fb6ff;transform:translateY(-2px)}
+.plan.selected{border-color:var(--cobalt);box-shadow:0 0 0 2px rgba(47,99,255,.18);background:#f9fbff}
+.plan.vip{background:#111;color:#fff;border-color:#111}
+.plan.vip.selected{border-color:var(--cobalt);box-shadow:0 0 0 3px rgba(47,99,255,.35)}
+.plan-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.plan-dur{font-size:18px;font-weight:800}
+.plan-tag{font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(47,99,255,.1);color:var(--cobalt)}
+.plan.vip .plan-tag{background:var(--cobalt);color:#fff}
+.plan-price{font-family:'Lalezar','Vazirmatn',sans-serif;font-size:38px;line-height:1.1;color:var(--cobalt)}
+.plan.vip .plan-price{color:#82a2ff}
+.plan-price span{font-family:'Vazirmatn',sans-serif;font-size:13px;font-weight:600;color:var(--muted2);margin-right:4px}
+.plan.vip .plan-price span{color:rgba(255,255,255,.7)}
+.plan-note{font-size:13px;color:var(--muted2)}
+.plan.vip .plan-note{color:rgba(255,255,255,.72)}
+
+.link-rule{background:var(--surface);border:1px solid var(--border);border-right:4px solid var(--cobalt);border-radius:12px;padding:18px 22px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:48px}
+.link-rule strong{display:block;font-size:15px;color:var(--ink);margin-bottom:4px}
+.link-rule p{font-size:13.5px;color:var(--muted);line-height:1.7}
+.link-rule .pill-price{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:500;padding:8px 16px;border-radius:999px;background:#111;color:#fff;white-space:nowrap}
+
+/* ---------- ORDER GENERATOR ---------- */
+.gen-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:32px;align-items:start}
+.gform{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:30px}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.fgroup{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.frow .fgroup{margin-bottom:0}
+.fgroup label{font-size:13px;font-weight:600;color:var(--ink)}
+.fgroup input,.fgroup select,.fgroup textarea{width:100%;background:#fff;border:1px solid #d4d8e4;border-radius:10px;padding:11px 14px;font-size:14px;color:var(--ink);outline:none}
+.fgroup input:focus,.fgroup select:focus,.fgroup textarea:focus{border-color:var(--cobalt);box-shadow:0 0 0 3px rgba(47,99,255,.12)}
+.fgroup textarea{min-height:92px;resize:vertical}
+
+.preview-card{background:#111;color:#fff;border-radius:18px;padding:28px;display:flex;flex-direction:column;gap:18px;position:sticky;top:92px}
+.preview-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:16px;border-bottom:1px solid rgba(255,255,255,.14)}
+.total-lbl{font-size:12.5px;color:rgba(255,255,255,.68)}
+.total-val{font-family:'Lalezar','Vazirmatn',sans-serif;font-size:36px;line-height:1.1;color:#82a2ff}
+.msg-box{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:18px;font-size:13.5px;line-height:1.9;color:#f3f5fa;white-space:pre-line;user-select:all}
+.pactions{display:flex;gap:12px;flex-wrap:wrap}
+.pactions .btn{flex:1;min-width:160px}
+.copy-ok{display:none;font-size:13px;color:#6ee7b7;font-weight:600;text-align:center}
+.copy-ok.show{display:block}
+
+/* ---------- FOOTER ---------- */
+.footer{background:#111;color:#fff;padding:32px 40px}
+.footer-inner{max-width:1312px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.footer-brand{font-family:'JetBrains Mono',monospace;font-size:13px;letter-spacing:.12em;direction:ltr}
+.footer-copy{font-size:13px;color:rgba(255,255,255,.6)}
+
+@media (max-width:980px){
+  .ads-hero{grid-template-columns:1fr}
+  .pgrid{grid-template-columns:repeat(2,1fr)}
+  .gen-grid{grid-template-columns:1fr}
+  .preview-card{position:static}
+}
+@media (max-width:680px){
+  .topbar-in,.ads-hero,.wrap,.footer{padding-left:20px;padding-right:20px}
+  .nav{display:none}
+  .pgrid,.frow{grid-template-columns:1fr}
+  .gform{padding:20px}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="logo" href="MoeinGaming.html" aria-label="Moein Gaming">
+      <svg viewBox="0 0 48 32" aria-hidden="true">
+        <path fill="#111" d="M0 32V0h8.5l8.5 14.5L25.5 0H34v32h-7.5V12.5L17 28h-.1L7.5 12.5V32H0z"/>
+        <path fill="#2f63ff" d="M38 0h10v10H38zM38 14h10v18H38z"/>
+      </svg>
+      <span class="logo-text">MOEIN</span>
+    </a>
+    <nav aria-label="منوی تبلیغات">
+      <ul class="nav">
+        <li><a href="MoeinGaming.html">صفحه اصلی</a></li>
+        <li><a href="MoeinStore.html">فروشگاه تجهیزات</a></li>
+        <li><a class="active" href="#pricing">تبلیغات و تعرفه</a></li>
+        <li><a href="MoeinAccount.html">حساب کاربری</a></li>
+      </ul>
+    </nav>
+    <a class="btn fill" href="#order-builder">ساخت متن سفارش</a>
+  </div>
+</header>
+
+<section class="ads-hero">
+  <div>
+    <div class="over">تعرفه رسمی تبلیغات چنل روبیکا</div>
+    <h1 class="hero-title">تبلیغات پربازده در چنل <b>Moein_x_karimi</b></h1>
+    <p class="hero-lede">پکیج مورد نظر خود را انتخاب کنید، تعداد لینک‌های روبیکای بنر را مشخص کنید و متن آماده سفارش را با یک کلیک کپی کرده و برای ادمین تبلیغات ارسال کنید.</p>
+  </div>
+  <div class="channel-box">
+    <span class="lbl">آدرس رسمی چنل در روبیکا:</span>
+    <a class="url" href="https://rubika/Moein_x_karimi" target="_blank" rel="noopener">https://rubika/Moein_x_karimi</a>
+    <span class="lbl" style="margin-top:6px">ارتباط مستقیم با ادمین تبلیغات:</span>
+    <a class="url" href="https://rubika/Moeinx_ads" target="_blank" rel="noopener">https://rubika/Moeinx_ads</a>
+  </div>
+</section>
+
+<main class="wrap" id="pricing">
+  <div class="sec-head">
+    <h2 class="sec-title">لیست قیمت تبلیغات</h2>
+    <span style="font-size:13.5px;color:var(--muted2)">برای انتخاب در فرم سفارش، روی هر پلن کلیک کنید</span>
+  </div>
+
+  <div class="pgrid" id="planGrid">
+    <article class="plan" data-id="3h" data-label="۳ ساعت" data-price="20000">
+      <div class="plan-top"><span class="plan-dur">۳ ساعت</span><span class="plan-tag">شروع سریع</span></div>
+      <div class="plan-price">۲۰,۰۰۰ <span>تومان</span></div>
+      <p class="plan-note">مناسب تست بازدهی و اطلاع‌رسانی فوری</p>
+    </article>
+
+    <article class="plan" data-id="6h" data-label="۶ ساعت" data-price="30000">
+      <div class="plan-top"><span class="plan-dur">۶ ساعت</span><span class="plan-tag">اقتصادی</span></div>
+      <div class="plan-price">۳۰,۰۰۰ <span>تومان</span></div>
+      <p class="plan-note">پوشش نیم‌روز در ساعات پیک بازدید چنل</p>
+    </article>
+
+    <article class="plan" data-id="10h" data-label="۱۰ ساعت" data-price="60000">
+      <div class="plan-top"><span class="plan-dur">۱۰ ساعت</span><span class="plan-tag">پرطرفدار</span></div>
+      <div class="plan-price">۶۰,۰۰۰ <span>تومان</span></div>
+      <p class="plan-note">دیده شدن کامل در تایم روزانه گیمرها</p>
+    </article>
+
+    <article class="plan selected" data-id="24h" data-label="۲۴ ساعت" data-price="100000">
+      <div class="plan-top"><span class="plan-dur">۲۴ ساعت</span><span class="plan-tag">پیشنهادی</span></div>
+      <div class="plan-price">۱۰۰,۰۰۰ <span>تومان</span></div>
+      <p class="plan-note">یک شبانه‌روز کامل در بالای چنل</p>
+    </article>
+
+    <article class="plan" data-id="48h" data-label="۴۸ ساعت" data-price="150000">
+      <div class="plan-top"><span class="plan-dur">۴۸ ساعت</span><span class="plan-tag">حرفه‌ای</span></div>
+      <div class="plan-price">۱۵۰,۰۰۰ <span>تومان</span></div>
+      <p class="plan-note">دو روز کامل برای جذب حداکثری ممبر و فروش</p>
+    </article>
+
+    <article class="plan vip" data-id="7d" data-label="ویژه ۷ روز" data-price="200000">
+      <div class="plan-top"><span class="plan-dur">ویژه · ۷ روز</span><span class="plan-tag">پکیج ویژه</span></div>
+      <div class="plan-price">۲۰۰,۰۰۰ <span>تومان</span></div>
+      <p class="plan-note">یک هفته کامل با به‌صرفه‌ترین نرخ تبلیغاتی</p>
+    </article>
+  </div>
+
+  <div class="link-rule">
+    <div>
+      <strong>قانون لینک‌های بنر (مخصوص روبیکا)</strong>
+      <p>هر لینکی که به بنر تبلیغاتی شما اضافه شود <strong>۲۰,۰۰۰ تومان</strong> هزینه جداگانه دارد. توجه کنید هر پلتفرمی لینک آن قیمت جداگانه دارد و این تعرفه مخصوص لینک‌های روبیکاست.</p>
+    </div>
+    <span class="pill-price">+20,000 TOMAN / LINK</span>
+  </div>
+
+  <section id="order-builder">
+    <div class="sec-head">
+      <h2 class="sec-title">ساخت متن آماده سفارش تبلیغات</h2>
+    </div>
+
+    <div class="gen-grid">
+      <form class="gform" id="adsForm">
+        <div class="frow">
+          <div class="fgroup">
+            <label for="adBrand">نام چنل / برند شما</label>
+            <input id="adBrand" type="text" placeholder="مثلاً: فروشگاه گیم استور">
+          </div>
+          <div class="fgroup">
+            <label for="adSender">آیدی روبیکای شما</label>
+            <input id="adSender" type="text" placeholder="@YourID">
+          </div>
+        </div>
+
+        <div class="frow">
+          <div class="fgroup">
+            <label for="adPlan">مدت زمان تبلیغ</label>
+            <select id="adPlan">
+              <option value="20000" data-label="۳ ساعت">۳ ساعت — ۲۰,۰۰۰ تومان</option>
+              <option value="30000" data-label="۶ ساعت">۶ ساعت — ۳۰,۰۰۰ تومان</option>
+              <option value="60000" data-label="۱۰ ساعت">۱۰ ساعت — ۶۰,۰۰۰ تومان</option>
+              <option value="100000" data-label="۲۴ ساعت" selected>۲۴ ساعت — ۱۰۰,۰۰۰ تومان</option>
+              <option value="150000" data-label="۴۸ ساعت">۴۸ ساعت — ۱۵۰,۰۰۰ تومان</option>
+              <option value="200000" data-label="ویژه ۷ روز">ویژه ۷ روز — ۲۰۰,۰۰۰ تومان</option>
+            </select>
+          </div>
+          <div class="fgroup">
+            <label for="adLinks">تعداد لینک روبیکا در بنر (هر لینک ۲۰,۰۰۰ تومان)</label>
+            <input id="adLinks" type="number" min="0" max="20" value="1">
+          </div>
+        </div>
+
+        <div class="fgroup">
+          <label for="adTime">ساعت یا تاریخ پیشنهادی انتشار</label>
+          <input id="adTime" type="text" placeholder="مثلاً: امروز ساعت ۱۸">
+        </div>
+
+        <div class="fgroup" style="margin-bottom:0">
+          <label for="adNotes">توضیحات بنر یا لینک‌ها</label>
+          <textarea id="adNotes" placeholder="لینک چنل/پیج روبیکا یا توضیحات تکمیلی بنر را بنویسید..."></textarea>
+        </div>
+      </form>
+
+      <div class="preview-card">
+        <div class="preview-top">
+          <div>
+            <div class="total-lbl">مبلغ نهایی محاسبه‌شده (روبیکا)</div>
+            <div class="total-val" id="totalVal">۱۲۰,۰۰۰ تومان</div>
+          </div>
+          <span class="mono" style="font-size:12px;color:rgba(255,255,255,.65)" id="breakdown">100k + 1×20k</span>
+        </div>
+
+        <div class="msg-box" id="orderPreview"></div>
+
+        <div class="pactions">
+          <button type="button" class="btn fill" id="copyBtn">کپی متن سفارش</button>
+          <a class="btn line" style="color:#fff;border-color:rgba(255,255,255,.55)" href="https://rubika/Moeinx_ads" target="_blank" rel="noopener">ارسال به Moeinx_ads</a>
+        </div>
+        <div class="copy-ok" id="copyOk">متن سفارش کپی شد! حالا آن را در روبیکا برای Moeinx_ads بفرستید.</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">MOEIN_X_KARIMI // ADS</div>
+    <p class="footer-copy">© ۲۰۲۵ معین گیمینگ — بخش تبلیغات رسمی روبیکا</p>
+  </div>
+</footer>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const planSelect=$('#adPlan'), linksInput=$('#adLinks'), brandInput=$('#adBrand'), senderInput=$('#adSender'), timeInput=$('#adTime'), notesInput=$('#adNotes');
+
+function updateOrder(){
+  const opt=planSelect.options[planSelect.selectedIndex];
+  const planPrice=Number(planSelect.value)||0;
+  const planLabel=opt.dataset.label||opt.textContent;
+  const links=Math.max(0, parseInt(linksInput.value||'0',10)||0);
+  const linksPrice=links*20000;
+  const total=planPrice+linksPrice;
+
+  $('#totalVal').textContent=total.toLocaleString('fa-IR')+' تومان';
+  $('#breakdown').textContent=`${(planPrice/1000).toLocaleString('en-US')}k + ${links}×20k`;
+
+  const brand=brandInput.value.trim()||'—';
+  const sender=senderInput.value.trim()||'—';
+  const time=timeInput.value.trim()||'در اولین زمان آزاد';
+  const notes=notesInput.value.trim()||'ندارد';
+
+  const text=[
+    'سلام، درخواست ثبت تبلیغ در چنل Moein_x_karimi رو دارم:',
+    `• نام برند/چنل: ${brand}`,
+    `• آیدی سفارش‌دهنده: ${sender}`,
+    `• پکیج انتخابی: ${planLabel} (${planPrice.toLocaleString('fa-IR')} تومان)`,
+    `• تعداد لینک روبیکا در بنر: ${links.toLocaleString('fa-IR')} عدد (${linksPrice.toLocaleString('fa-IR')} تومان)`,
+    `• زمان پیشنهادی: ${time}`,
+    `• مبلغ کل: ${total.toLocaleString('fa-IR')} تومان`,
+    `• توضیحات/لینک بنر: ${notes}`
+  ].join('\n');
+
+  $('#orderPreview').textContent=text;
+}
+
+$$('#planGrid .plan').forEach(card=>{
+  card.addEventListener('click',()=>{
+    $$('#planGrid .plan').forEach(c=>c.classList.remove('selected'));
+    card.classList.add('selected');
+    planSelect.value=card.dataset.price;
+    updateOrder();
+  });
+});
+
+planSelect.addEventListener('change',()=>{
+  const val=planSelect.value;
+  $$('#planGrid .plan').forEach(c=>c.classList.toggle('selected', c.dataset.price===val));
+  updateOrder();
+});
+
+[linksInput, brandInput, senderInput, timeInput, notesInput].forEach(el=>el.addEventListener('input',updateOrder));
+
+$('#copyBtn').addEventListener('click',async()=>{
+  const text=$('#orderPreview').textContent;
+  try{ await navigator.clipboard.writeText(text); }catch(e){}
+  $('#copyOk').classList.add('show');
+  setTimeout(()=>$('#copyOk').classList.remove('show'),3500);
+});
+
+updateOrder();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,391 @@
+<!DOCTYPE html><html lang="fa" dir="rtl"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Moein Gaming — حساب کاربری و سفارش‌ها</title>
+<meta name="description" content="پنل کاربری معین گیمینگ؛ مدیریت اطلاعات پروفایل، پیگیری سفارش‌های تجهیزات و وضعیت تورنمنت‌ها.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;family=Lalezar&amp;family=Vazirmatn:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#111111;
+  --muted:#4a5060;
+  --muted2:#646b7d;
+  --cobalt:#2f63ff;
+  --cobalt-dark:#1f4fe0;
+  --surface:#f7f8fc;
+  --line:#d9dbe0;
+  --border:#e4e7f0;
+  --ok:#0f9d58;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#fff;scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:#fff;color:var(--ink);font-family:'Vazirmatn',system-ui,sans-serif;direction:rtl;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+button,input,textarea{font-family:inherit}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+.disp{font-family:'Lalezar','Vazirmatn',sans-serif;font-weight:400}
+
+/* ---------- HEADER ---------- */
+.topbar{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.topbar-in{max-width:1312px;margin:0 auto;padding:16px 40px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.logo{display:inline-flex;align-items:center;gap:10px;direction:ltr}
+.logo svg{width:38px;height:auto;display:block}
+.logo-text{font-family:'JetBrains Mono',monospace;font-weight:500;font-size:13px;letter-spacing:.14em;color:var(--ink)}
+.nav{display:flex;align-items:center;gap:28px;list-style:none}
+.nav a{font-size:14px;font-weight:500;color:var(--muted);transition:color .2s;position:relative;padding:4px 0}
+.nav a:hover,.nav a.active{color:var(--ink);font-weight:700}
+.nav a.active::after{content:"";position:absolute;right:0;left:0;bottom:-2px;height:2px;background:var(--cobalt);border-radius:2px}
+.store-link{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 18px;border-radius:999px;border:1.5px solid var(--cobalt);background:var(--cobalt);color:#fff;font-size:13px;font-weight:600;transition:background .2s}
+.store-link:hover{background:var(--cobalt-dark);border-color:var(--cobalt-dark)}
+
+/* ---------- PROFILE BANNER ---------- */
+.wrap{max-width:1312px;margin:0 auto;padding:40px 40px 80px}
+.profile-bar{background:#111;color:#fff;border-radius:18px;padding:30px 34px;display:flex;align-items:center;justify-content:space-between;gap:28px;flex-wrap:wrap;margin-bottom:32px}
+.puser{display:flex;align-items:center;gap:20px}
+.avatar{width:68px;height:68px;border-radius:50%;background:linear-gradient(135deg,var(--cobalt),#5a80ff);display:grid;place-items:center;font-family:'Lalezar',sans-serif;font-size:28px;color:#fff;flex:none;border:2px solid rgba(255,255,255,.22)}
+.pmeta h1{font-size:22px;font-weight:800;margin-bottom:4px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pro-tag{padding:3px 10px;border-radius:999px;background:var(--cobalt);color:#fff;font-size:11px;font-weight:600}
+.pmeta p{font-size:13px;color:rgba(255,255,255,.7);direction:ltr;text-align:right}
+.kpis{display:flex;gap:18px;flex-wrap:wrap}
+.kpi{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:14px 20px;min-width:140px}
+.kpi-v{font-family:'Lalezar',sans-serif;font-size:28px;line-height:1.1;color:#fff}
+.kpi-k{font-size:12px;color:rgba(255,255,255,.68);margin-top:4px}
+
+/* ---------- DASHBOARD GRID ---------- */
+.dash{display:grid;grid-template-columns:270px 1fr;gap:32px;align-items:start}
+.sidebar{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px;position:sticky;top:92px}
+.stab{width:100%;display:flex;align-items:center;justify-content:space-between;padding:13px 16px;border-radius:11px;border:0;background:transparent;color:var(--muted);font-size:14px;font-weight:600;cursor:pointer;text-align:right;transition:all .2s}
+.stab:hover{background:#fff;color:var(--ink)}
+.stab.active{background:var(--ink);color:#fff}
+.stab .badge{font-family:'JetBrains Mono',monospace;font-size:11px;padding:2px 8px;border-radius:999px;background:var(--cobalt);color:#fff}
+
+.panel{display:none}
+.panel.active{display:block}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.panel-title{font-family:'Lalezar','Vazirmatn',sans-serif;font-size:32px;color:var(--ink)}
+.filter-pills{display:flex;gap:8px;flex-wrap:wrap}
+.fpill{border:1px solid var(--border);background:#fff;color:var(--muted);border-radius:999px;padding:7px 15px;font-size:12.5px;font-weight:600;cursor:pointer;transition:all .2s}
+.fpill.active,.fpill:hover{border-color:var(--cobalt);background:var(--cobalt);color:#fff}
+
+/* ---------- ORDERS ---------- */
+.orders-list{display:flex;flex-direction:column;gap:18px}
+.ocard{background:#fff;border:1px solid var(--border);border-radius:16px;padding:22px 24px;transition:border-color .2s}
+.ocard:hover{border-color:#c4cde4}
+.otop{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding-bottom:16px;border-bottom:1px solid var(--border);margin-bottom:18px}
+.oid-group{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.oid{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:500;color:var(--ink)}
+.odate{font-size:13px;color:var(--muted2)}
+.ostatus{padding:5px 12px;border-radius:999px;font-size:12px;font-weight:700}
+.ostatus.shipping{background:rgba(47,99,255,.1);color:var(--cobalt-dark)}
+.ostatus.done{background:rgba(15,157,88,.1);color:var(--ok)}
+.ostatus.canceled{background:rgba(17,17,17,.08);color:var(--muted)}
+.obody{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.oitem{display:flex;align-items:center;gap:16px}
+.oitem img{width:76px;height:60px;object-fit:cover;border-radius:10px;background:#f3f5fa;border:1px solid var(--border);flex:none}
+.oitem h3{font-size:16px;font-weight:800;margin-bottom:4px}
+.oitem p{font-size:13px;color:var(--muted2)}
+.oactions{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.oprice{font-size:16px;font-weight:800;color:var(--ink)}
+.track-btn{height:36px;padding:0 16px;border-radius:999px;border:1.5px solid var(--border);background:#fff;color:var(--ink);font-size:12.5px;font-weight:600;cursor:pointer;transition:all .2s}
+.track-btn:hover{border-color:var(--cobalt);color:var(--cobalt)}
+
+.timeline{display:none;margin-top:18px;padding-top:18px;border-top:1px dashed var(--line)}
+.timeline.open{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.tstep{background:var(--surface);border-radius:10px;padding:12px 14px;font-size:12.5px}
+.tstep.done{border-right:3px solid var(--cobalt)}
+.tstep strong{display:block;font-size:13px;margin-bottom:3px;color:var(--ink)}
+.tstep span{color:var(--muted2);font-size:11.5px}
+
+/* ---------- PROFILE & ADDRESSES ---------- */
+.card-box{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:28px}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px}
+.fgroup{display:flex;flex-direction:column;gap:8px;margin-bottom:18px}
+.frow .fgroup{margin-bottom:0}
+.fgroup label{font-size:13px;font-weight:600;color:var(--ink)}
+.fgroup input,.fgroup textarea{width:100%;background:#fff;border:1px solid #d4d8e4;border-radius:10px;padding:11px 14px;font-size:14px;color:var(--ink);outline:none}
+.fgroup input:focus,.fgroup textarea:focus{border-color:var(--cobalt);box-shadow:0 0 0 3px rgba(47,99,255,.12)}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:42px;padding:0 24px;border-radius:999px;border:1.5px solid var(--cobalt);background:var(--cobalt);color:#fff;font-size:13.5px;font-weight:600;cursor:pointer;transition:background .2s}
+.btn:hover{background:var(--cobalt-dark);border-color:var(--cobalt-dark)}
+.save-msg{display:none;margin-top:14px;padding:12px 16px;border-radius:10px;background:rgba(47,99,255,.08);color:var(--cobalt-dark);font-size:13.5px;font-weight:600}
+.save-msg.show{display:block}
+
+.addr-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.addr-card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:20px}
+.addr-card.default{border-color:var(--cobalt);box-shadow:0 0 0 1px var(--cobalt)}
+.addr-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.addr-head strong{font-size:15px}
+.addr-badge{font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;background:rgba(47,99,255,.1);color:var(--cobalt)}
+.addr-card p{font-size:13.5px;line-height:1.7;color:var(--muted)}
+
+/* ---------- FOOTER ---------- */
+.footer{background:#111;color:#fff;padding:32px 40px}
+.footer-inner{max-width:1312px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.footer-brand{font-family:'JetBrains Mono',monospace;font-size:13px;letter-spacing:.12em;direction:ltr}
+.footer-copy{font-size:13px;color:rgba(255,255,255,.6)}
+
+@media (max-width:960px){
+  .dash{grid-template-columns:1fr}
+  .sidebar{position:static;display:flex;gap:8px;overflow-x:auto}
+  .stab{white-space:nowrap;width:auto}
+  .timeline.open{grid-template-columns:1fr 1fr}
+}
+@media (max-width:680px){
+  .topbar-in,.wrap,.footer{padding-left:20px;padding-right:20px}
+  .nav{display:none}
+  .frow,.addr-grid{grid-template-columns:1fr}
+  .timeline.open{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="logo" href="MoeinGaming.html" aria-label="Moein Gaming">
+      <svg viewBox="0 0 48 32" aria-hidden="true">
+        <path fill="#111" d="M0 32V0h8.5l8.5 14.5L25.5 0H34v32h-7.5V12.5L17 28h-.1L7.5 12.5V32H0z"></path>
+        <path fill="#2f63ff" d="M38 0h10v10H38zM38 14h10v18H38z"></path>
+      </svg>
+      <span class="logo-text">MOEIN</span>
+    </a>
+    <nav aria-label="منوی حساب کاربری">
+      <ul class="nav">
+        <li><a href="MoeinGaming.html">صفحه اصلی</a></li>
+        <li><a href="MoeinStore.html">فروشگاه تجهیزات</a></li>
+        <li><a href="MoeinAds.html">تبلیغات و تعرفه</a></li>
+        <li><a class="active" href="#account">حساب کاربری و سفارش‌ها</a></li>
+      </ul>
+    </nav>
+    <a class="store-link" href="MoeinStore.html">خرید تجهیزات جدید</a>
+  </div>
+</header>
+
+<main class="wrap" id="account">
+  <section class="profile-bar">
+    <div class="puser">
+      <div class="avatar">م</div>
+      <div class="pmeta">
+        <h1>معین رضایی <span class="pro-tag">عضو ویژه کلاب</span></h1>
+        <p class="mono">@MoeinFPS · discord: moein#2040 · Tehran, IR</p>
+      </div>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><div class="kpi-v">۳</div><div class="kpi-k">سفارش ثبت‌شده</div></div>
+      <div class="kpi"><div class="kpi-v">۲,۴۰۰</div><div class="kpi-k">امتیاز کلاب معین</div></div>
+      <div class="kpi"><div class="kpi-v">۲</div><div class="kpi-k">تورنمنت فعال</div></div>
+    </div>
+  </section>
+
+  <div class="dash">
+    <aside class="sidebar" aria-label="بخش‌های پنل">
+      <button type="button" class="stab active" data-tab="orders"><span>سفارش‌های من</span><span class="badge">3</span></button>
+      <button type="button" class="stab" data-tab="profile"><span>اطلاعات پروفایل</span></button>
+      <button type="button" class="stab" data-tab="addresses"><span>آدرس‌های ارسال</span></button>
+      <button type="button" class="stab" data-tab="tournaments"><span>تورنمنت‌ها و سرور</span></button>
+    </aside>
+
+    <div>
+      <!-- ORDERS PANEL -->
+      <section class="panel active" id="panel-orders">
+        <div class="panel-head">
+          <h2 class="panel-title">سفارش‌های من</h2>
+          <div class="filter-pills" id="orderFilters">
+            <button type="button" class="fpill active" data-status="all">همه</button>
+            <button type="button" class="fpill" data-status="shipping">در حال ارسال</button>
+            <button type="button" class="fpill" data-status="done">تحویل‌شده</button>
+          </div>
+        </div>
+
+        <div class="orders-list" id="ordersList">
+          <article class="ocard" data-status="shipping">
+            <div class="otop">
+              <div class="oid-group">
+                <span class="oid">#MN-4092</span>
+                <span class="odate">۲۶ آذر ۱۴۰۵</span>
+              </div>
+              <span class="ostatus shipping">در حال ارسال با پیک ویژه</span>
+            </div>
+            <div class="obody">
+              <div class="oitem">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDqWf6ebMqeoR-UiWAcP33wxUL0Ic52ItLJSr1kGQpuIc4IfdPP9oJI6U-5P1ZiWWqOFqaZRjVohXPlyz16nDFGbgik-UEaOaYi3aUfF8RBGYbMH31QYixW1_AzhBJEVD29vFswYLbfq_b354RWF_rnFlXemA_KREO55fS2ZdPhwv0nUbsuV9JqhOt4kptgCwvJFGpCR2TszBsxaj5Ni1R6Qu63NxQvJXrLLRRo07er9Gh3x9zxgsI" alt="کیبورد مکانیکی Moein Apex 65" data-stitch-original-src="b058bc00eb8afb57===../../images/gear_keyboard.jpg">
+                <div>
+                  <h3>کیبورد مکانیکی Moein Apex 65</h3>
+                  <p>تعداد: ۱ عدد · گارانتی ۱۸ ماهه معین</p>
+                </div>
+              </div>
+              <div class="oactions">
+                <div class="oprice">۹,۸۰۰,۰۰۰ تومان</div>
+                <button type="button" class="track-btn">پیگیری مرسوله</button>
+              </div>
+            </div>
+            <div class="timeline open">
+              <div class="tstep done"><strong>ثبت سفارش</strong><span>۲۶ آذر · ۱۰:۱۴</span></div>
+              <div class="tstep done"><strong>تایید و کنترل کیفی</strong><span>۲۶ آذر · ۱۱:۴۰</span></div>
+              <div class="tstep done"><strong>تحویل به پیک معین</strong><span>۲۶ آذر · ۱۵:۲۰</span></div>
+              <div class="tstep"><strong>تحویل به مشتری</strong><span>در مسیر مقصد</span></div>
+            </div>
+          </article>
+
+          <article class="ocard" data-status="done">
+            <div class="otop">
+              <div class="oid-group">
+                <span class="oid">#MN-3984</span>
+                <span class="odate">۱۴ آذر ۱۴۰۵</span>
+              </div>
+              <span class="ostatus done">تحویل‌شده</span>
+            </div>
+            <div class="obody">
+              <div class="oitem">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDCMFWwIE8vE3pc7n4rrtt3ZFTrhGnIhfIvNXRMtWJgLKXTHlwcUvnS6UAVylkSRFPAXzTe_dUokoUp4QH15oZwJrG3s0JA3vRUmOLlNrWqohyUP_UH7vk_UOPWfrJD1-gxyrtZG6OOf8KTxMW4KCz3IfPn4n8R-stdX_ojNQLbBYBwEqn0rxrZYyZ88mH2MjrXDcg8MRTcbY20V3pyHn2sHFtgqBVaSOyKy-kwJ3KOQWGCh20" alt="ماوس بی‌سیم Moein Aero 39g" data-stitch-original-src="3fe1d0c08db54298===../../images/gear_mouse.jpg">
+                <div>
+                  <h3>ماوس بی‌سیم Moein Aero 39g</h3>
+                  <p>تعداد: ۱ عدد · رنگ مشکی کوبالت</p>
+                </div>
+              </div>
+              <div class="oactions">
+                <div class="oprice">۷,۴۰۰,۰۰۰ تومان</div>
+                <button type="button" class="track-btn">مشاهده فاکتور</button>
+              </div>
+            </div>
+            <div class="timeline">
+              <div class="tstep done"><strong>ثبت سفارش</strong><span>۱۴ آذر · ۰۹:۰۰</span></div>
+              <div class="tstep done"><strong>بسته‌بندی</strong><span>۱۴ آذر · ۱۲:۱۰</span></div>
+              <div class="tstep done"><strong>ارسال</strong><span>۱۴ آذر · ۱۶:۰۰</span></div>
+              <div class="tstep done"><strong>تحویل نهایی</strong><span>۱۵ آذر · ۱۱:۲۰</span></div>
+            </div>
+          </article>
+
+          <article class="ocard" data-status="done">
+            <div class="otop">
+              <div class="oid-group">
+                <span class="oid">#MN-3810</span>
+                <span class="odate">۲ آبان ۱۴۰۵</span>
+              </div>
+              <span class="ostatus done">تحویل‌شده</span>
+            </div>
+            <div class="obody">
+              <div class="oitem">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrD-X9dZ7sTvD69E4ih2vY9-SvfdEE9IdDMBEcIC-W5vOnEI2c8l3aoa3MIIDx8YRXntED6Ox8OTZH2gtWg7NTD31TUcdP5TZT8L8JUb8pqHydEKJim-HIUQcwmX0ThRPrtgseE25MpYQTOr2zMkOiztLySKsmRf7n68MJu8BDdCBjEqHnuqqWO5U2qgj9fS2EFyiaZQn5l9ffiAnlEbamuxxClPB5Ck1yXBHUVuCEl_YZ6_coVmKA" alt="هدست Moein Pulse Pro" data-stitch-original-src="22c89f2ee23ac33d===../../images/gear_headset.jpg">
+                <div>
+                  <h3>هدست ای‌اسپورت Moein Pulse Pro</h3>
+                  <p>تعداد: ۱ عدد · نسخه بی‌سیم 2.4GHz</p>
+                </div>
+              </div>
+              <div class="oactions">
+                <div class="oprice">۸,۲۰۰,۰۰۰ تومان</div>
+                <button type="button" class="track-btn">مشاهده فاکتور</button>
+              </div>
+            </div>
+            <div class="timeline">
+              <div class="tstep done"><strong>ثبت سفارش</strong><span>۲ آبان · ۱۴:۱۰</span></div>
+              <div class="tstep done"><strong>بسته‌بندی</strong><span>۲ آبان · ۱۷:۳۰</span></div>
+              <div class="tstep done"><strong>ارسال</strong><span>۳ آبان · ۰۹:۱۵</span></div>
+              <div class="tstep done"><strong>تحویل نهایی</strong><span>۳ آبان · ۱۴:۴۵</span></div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- PROFILE PANEL -->
+      <section class="panel" id="panel-profile">
+        <div class="panel-head"><h2 class="panel-title">اطلاعات پروفایل</h2></div>
+        <form class="card-box" id="profileForm">
+          <div class="frow">
+            <div class="fgroup"><label>نام و نام خانوادگی</label><input type="text" value="معین رضایی"></div>
+            <div class="fgroup"><label>گیمرتگ اختصاصی</label><input type="text" value="MoeinFPS" class="mono"></div>
+          </div>
+          <div class="frow">
+            <div class="fgroup"><label>ایمیل</label><input type="email" value="moein@moeingaming.ir" class="mono"></div>
+            <div class="fgroup"><label>شماره موبایل</label><input type="text" value="09120000000" class="mono"></div>
+          </div>
+          <div class="fgroup"><label>آیدی دیسکورد</label><input type="text" value="moein#2040" class="mono"></div>
+          <button type="submit" class="btn">ذخیره تغییرات</button>
+          <div class="save-msg" id="profileSaved">اطلاعات حساب کاربری با موفقیت به‌روزرسانی شد.</div>
+        </form>
+      </section>
+
+      <!-- ADDRESSES PANEL -->
+      <section class="panel" id="panel-addresses">
+        <div class="panel-head"><h2 class="panel-title">آدرس‌های ارسال</h2></div>
+        <div class="addr-grid">
+          <div class="addr-card default">
+            <div class="addr-head"><strong>استودیو جردن (پیش‌فرض)</strong><span class="addr-badge">پیش‌فرض</span></div>
+            <p>تهران، بلوار ناهید شرقی، پلاک ۲۴، طبقه سوم، واحد گیمینگ معین<br>کد پستی: ۱۹۱۵۶۱۳۴۱۱ · تلفن: ۰۲۱۲۲۰۰۰۰۰۰</p>
+          </div>
+          <div class="addr-card">
+            <div class="addr-head"><strong>منزل</strong></div>
+            <p>تهران، شهرک غرب، خیابان ایران‌زمین، پلاک ۱۸، واحد ۴<br>کد پستی: ۱۴۶۵۷۴۴۳۱۱ · تلفن: ۰۹۱۲۰۰۰۰۰۰۰</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TOURNAMENTS PANEL -->
+      <section class="panel" id="panel-tournaments">
+        <div class="panel-head"><h2 class="panel-title">تورنمنت‌ها و سرورهای من</h2></div>
+        <div class="orders-list">
+          <article class="ocard">
+            <div class="otop">
+              <div class="oid-group"><span class="oid">VALORANT CUP // S04</span><span class="odate">شروع: ۵ دی ۱۴۰۵</span></div>
+              <span class="ostatus shipping">تایید نهایی تیم</span>
+            </div>
+            <div class="obody">
+              <div class="oitem">
+                <div><h3>لیگ زمستانه معین — تیم Moein Five</h3><p>سرور اختصاصی تهران · پینگ ۱۲ms · ۵ بازیکن ثبت‌شده</p></div>
+              </div>
+              <div class="oactions"><span class="oprice">جایزه: ۲۰۰ میلیون تومان</span></div>
+            </div>
+          </article>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">MOEIN GAMING</div>
+    <p class="footer-copy">© ۲۰۲۵ معین گیمینگ — پنل کاربری و پیگیری سفارش‌ها</p>
+  </div>
+</footer>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+
+$$('.stab').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    $$('.stab').forEach(b=>b.classList.remove('active'));
+    $$('.panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    $('#panel-'+btn.dataset.tab).classList.add('active');
+  });
+});
+
+$$('#orderFilters .fpill').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    $$('#orderFilters .fpill').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const st=btn.dataset.status;
+    $$('#ordersList .ocard').forEach(c=>{
+      c.style.display = (st==='all' || c.dataset.status===st) ? '' : 'none';
+    });
+  });
+});
+
+$$('.track-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const tl=btn.closest('.ocard').querySelector('.timeline');
+    if(tl) tl.classList.toggle('open');
+  });
+});
+
+$('#profileForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  $('#profileSaved').classList.add('show');
+});
+})();
+</script>
+
+
+</body></html>

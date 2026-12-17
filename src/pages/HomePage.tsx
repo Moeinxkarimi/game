@@ -19,10 +19,17 @@ export function HomePage() {
   const [game, setGame] = useState('Valorant');
   const [message, setMessage] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const [submissionNotice, setSubmissionNotice] = useState('');
 
   const handleContactSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !contact.trim()) return;
+    if (selectedTopic !== 'ثبت‌نام تورنمنت') {
+      setSubmitted(false);
+      setSubmissionNotice('ثبت آنلاین فعلاً فقط برای ثبت‌نام تورنمنت فعال است. برای سایر درخواست‌ها از راه‌های ارتباطی بالا استفاده کنید.');
+      return;
+    }
+    setSubmissionNotice('');
     registerTournamentFromContact({
       topic: selectedTopic,
       name: name.trim(),
@@ -59,7 +66,7 @@ export function HomePage() {
 
           <div className="flex gap-2.5 md:gap-3.5 flex-wrap">
             <a
-              href="https://rubika/Moein_x_karimi"
+              href="https://rubika.ir/Moein_x_karimi"
               target="_blank"
               rel="noopener noreferrer"
               className="flex-1 md:flex-none min-w-[140px] inline-flex items-center justify-center h-10 md:h-[42px] px-4 md:px-[22px] rounded-full border-[1.5px] border-[var(--cobalt)] bg-[var(--cobalt)] text-white text-[13px] md:text-[13.5px] font-semibold transition-colors hover:bg-[var(--cobalt-dark)] hover:border-[var(--cobalt-dark)] whitespace-nowrap"
@@ -309,7 +316,7 @@ export function HomePage() {
               <li className="flex justify-between items-center gap-2.5 py-3 md:py-4 border-b border-[var(--line)] text-[13px] md:text-sm">
                 <span className="text-[var(--muted2)]">چنل رسمی روبیکا</span>
                 <a
-                  href="https://rubika/Moein_x_karimi"
+                  href="https://rubika.ir/Moein_x_karimi"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="font-semibold text-[var(--ink)] font-mono-code hover:text-[var(--cobalt)]"
@@ -320,7 +327,7 @@ export function HomePage() {
               <li className="flex justify-between items-center gap-2.5 py-3 md:py-4 border-b border-[var(--line)] text-[13px] md:text-sm">
                 <span className="text-[var(--muted2)]">سفارش تبلیغات روبیکا</span>
                 <a
-                  href="https://rubika/Moeinx_ads"
+                  href="https://rubika.ir/Moeinx_ads"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="font-semibold text-[var(--ink)] font-mono-code hover:text-[var(--cobalt)]"
@@ -357,6 +364,7 @@ export function HomePage() {
                       onClick={() => {
                         setSelectedTopic(topic);
                         setSubmitted(false);
+                        setSubmissionNotice('');
                       }}
                       className={`rounded-full px-3 md:px-4 py-1.5 md:py-2 text-xs md:text-[13px] font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
                         active
@@ -461,6 +469,11 @@ export function HomePage() {
             {submitted && (
               <div className="mt-3 md:mt-4 px-3.5 md:px-[18px] py-3 md:py-3.5 rounded-[10px] bg-[#2f63ff]/8 border border-[#2f63ff]/30 text-[var(--cobalt-dark)] text-[13px] md:text-sm font-semibold">
                 درخواست شما با موفقیت ثبت شد! تیم پشتیبانی معین به‌زودی با شما در ارتباط خواهد بود.
+              </div>
+            )}
+            {submissionNotice && (
+              <div role="status" className="mt-3 md:mt-4 px-3.5 md:px-[18px] py-3 md:py-3.5 rounded-[10px] bg-amber-50 border border-amber-200 text-amber-900 text-[13px] md:text-sm font-semibold">
+                {submissionNotice}
               </div>
             )}
           </form>

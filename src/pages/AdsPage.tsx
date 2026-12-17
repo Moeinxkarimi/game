@@ -40,11 +40,11 @@ export function AdsPage() {
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(orderText);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 3500);
     } catch {
-      // Clipboard fallback ignored if blocked in iframe
+      setCopied(false);
     }
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 3500);
   };
 
   return (
@@ -69,25 +69,25 @@ export function AdsPage() {
             آدرس رسمی چنل در روبیکا:
           </span>
           <a
-            href="https://rubika/Moein_x_karimi"
+            href="https://rubika.ir/Moein_x_karimi"
             target="_blank"
             rel="noopener noreferrer"
             dir="ltr"
             className="font-mono-code text-[12.5px] md:text-[13.5px] text-[#82a2ff] text-right break-all hover:underline"
           >
-            https://rubika/Moein_x_karimi
+            https://rubika.ir/Moein_x_karimi
           </a>
           <span className="text-[11.5px] md:text-xs text-white/65 mt-1 md:mt-1.5">
             ارتباط مستقیم با ادمین تبلیغات:
           </span>
           <a
-            href="https://rubika/Moeinx_ads"
+            href="https://rubika.ir/Moeinx_ads"
             target="_blank"
             rel="noopener noreferrer"
             dir="ltr"
             className="font-mono-code text-[12.5px] md:text-[13.5px] text-[#82a2ff] text-right break-all hover:underline"
           >
-            https://rubika/Moeinx_ads
+            https://rubika.ir/Moeinx_ads
           </a>
         </div>
       </section>
@@ -340,7 +340,7 @@ export function AdsPage() {
                   کپی متن سفارش
                 </button>
                 <a
-                  href="https://rubika/Moeinx_ads"
+                  href="https://rubika.ir/Moeinx_ads"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex-1 inline-flex items-center justify-center h-[42px] px-5 rounded-full border-[1.5px] border-white/55 bg-transparent text-white text-[13px] md:text-[13.5px] font-semibold transition-colors hover:bg-white/10 whitespace-nowrap"

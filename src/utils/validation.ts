@@ -79,9 +79,9 @@ export function sanitizeCart(
   const cart: Record<string, number> = {};
   if (!isRecord(value)) return cart;
 
-  for (const [id, quantity] of Object.entries(value)) {
+  for (const id of validProductIds) {
+    const quantity = value[id];
     if (
-      validProductIds.has(id) &&
       typeof quantity === 'number' &&
       Number.isSafeInteger(quantity) &&
       quantity > 0 &&
@@ -93,9 +93,18 @@ export function sanitizeCart(
   return cart;
 }
 
+export function uniqueById<T extends { id: string }>(items: T[]): T[] {
+  const seen = new Set<string>();
+  return items.filter((item) => {
+    if (seen.has(item.id)) return false;
+    seen.add(item.id);
+    return true;
+  });
+}
+
 export function normalizeAddresses(value: unknown): AddressItem[] | undefined {
   if (!Array.isArray(value)) return undefined;
-  const valid = value.slice(0, 100).filter(isAddressItem).slice(0, 20);
+  const valid = uniqueById(value.slice(0, 100).filter(isAddressItem)).slice(0, 20);
   if (!valid.length) return undefined;
 
   const defaultIndex = valid.findIndex((address) => address.isDefault);

@@ -14,7 +14,6 @@ import type {
   UserProfile,
 } from '../types';
 import {
-  isAddressItem,
   isOrderItem,
   isTournamentItem,
   isUserProfile,
@@ -187,8 +186,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const navigate = (page: PageRoute, sectionId?: string) => {
     setActivePage(page);
     setIsCartOpen(false);
-    if (window.location.hash !== `#${page}`) {
-      window.history.pushState(null, '', `#${page}`);
+    const targetHash = sectionId ? `#${sectionId}` : `#${page}`;
+    if (window.location.hash !== targetHash) {
+      window.history.pushState(null, '', targetHash);
     }
     if (navigationTimer.current !== null) {
       window.clearTimeout(navigationTimer.current);

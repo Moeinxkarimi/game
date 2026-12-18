@@ -397,6 +397,7 @@ export function HomePage() {
                         setSubmitted(false);
                         setSubmissionNotice('');
                       }}
+                      aria-pressed={active}
                       className={`rounded-full px-3 md:px-4 py-1.5 md:py-2 text-xs md:text-[13px] font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
                         active
                           ? 'border-[var(--cobalt)] bg-[var(--cobalt)] text-white'
@@ -422,6 +423,7 @@ export function HomePage() {
                   id="fname"
                   type="text"
                   required
+                  maxLength={80}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="مثلاً: معین / MoeinFPS"
@@ -440,6 +442,7 @@ export function HomePage() {
                   id="fcontact"
                   type="text"
                   required
+                  maxLength={120}
                   value={contact}
                   onChange={(e) => setContact(e.target.value)}
                   placeholder="moein#2040 یا email@domain.com"
@@ -479,6 +482,7 @@ export function HomePage() {
               <textarea
                 id="fmsg"
                 value={message}
+                maxLength={500}
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder="اطلاعات تیم، رنک فعلی یا زمان پیشنهادی برای هماهنگی..."
                 className="w-full bg-white border border-[#d4d8e4] rounded-[10px] px-3 md:px-3.5 py-2.5 md:py-3 text-[13.5px] md:text-sm text-[var(--ink)] outline-none min-h-[86px] md:min-h-[105px] resize-y focus:border-[var(--cobalt)] focus:ring-3 focus:ring-[#2f63ff]/12"

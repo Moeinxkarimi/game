@@ -7,6 +7,7 @@ import {
   isUserProfile,
   normalizeAddresses,
   sanitizeCart,
+  uniqueById,
 } from './validation';
 
 const validAddress = (id: string, isDefault = false) => ({
@@ -113,4 +114,11 @@ test('tournament validation rejects malformed or oversized persisted entries', (
 
   assert.equal(isTournamentItem(tournament), true);
   assert.equal(isTournamentItem({ ...tournament, title: 'x'.repeat(201) }), false);
+});
+
+test('saved records can be de-duplicated by their stable IDs', () => {
+  assert.deepEqual(
+    uniqueById([{ id: 'one', value: 1 }, { id: 'one', value: 2 }, { id: 'two', value: 3 }]),
+    [{ id: 'one', value: 1 }, { id: 'two', value: 3 }],
+  );
 });

@@ -13,6 +13,15 @@ import type {
   TournamentItem,
   UserProfile,
 } from '../types';
+import {
+  isAddressItem,
+  isOrderItem,
+  isTournamentItem,
+  isUserProfile,
+  isRecord,
+  normalizeAddresses,
+  sanitizeCart,
+} from '../utils/validation';
 
 interface AppContextValue {
   activePage: PageRoute;
@@ -55,47 +64,6 @@ interface PersistedState {
   clubPoints?: number;
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function hasStringFields(
-  value: Record<string, unknown>,
-  fields: string[],
-): boolean {
-  return fields.every((field) => typeof value[field] === 'string');
-}
-
-function isOrderItem(value: unknown): value is OrderItem {
-  if (!isRecord(value) || !hasStringFields(value, [
-    'id', 'date', 'statusLabel', 'productTitle', 'productMeta', 'productImg', 'actionLabel',
-  ])) return false;
-  if (value.status !== 'shipping' && value.status !== 'done' && value.status !== 'draft') return false;
-  if (typeof value.price !== 'number' || !Number.isFinite(value.price) || value.price < 0) return false;
-  if (value.defaultOpen !== undefined && typeof value.defaultOpen !== 'boolean') return false;
-  return Array.isArray(value.timeline) && value.timeline.every((step) =>
-    isRecord(step) &&
-    hasStringFields(step, ['title', 'time']) &&
-    typeof step.done === 'boolean'
-  );
-}
-
-function isAddressItem(value: unknown): value is AddressItem {
-  return isRecord(value) &&
-    hasStringFields(value, ['id', 'title', 'details', 'postalAndPhone']) &&
-    typeof value.isDefault === 'boolean';
-}
-
-function isTournamentItem(value: unknown): value is TournamentItem {
-  return isRecord(value) &&
-    hasStringFields(value, ['id', 'code', 'startDate', 'statusLabel', 'title', 'meta', 'prize']);
-}
-
-function isUserProfile(value: unknown): value is UserProfile {
-  return isRecord(value) &&
-    hasStringFields(value, ['fullName', 'gamerTag', 'email', 'phone', 'discordId']);
-}
-
 function readPersisted(): PersistedState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -105,20 +73,7 @@ function readPersisted(): PersistedState {
     if (!isRecord(parsed)) return {};
 
     const validProductIds = new Set(PRODUCTS.map((product) => product.id));
-    const cart: Record<string, number> = {};
-    if (isRecord(parsed.cart)) {
-      for (const [id, quantity] of Object.entries(parsed.cart)) {
-        if (
-          validProductIds.has(id) &&
-          typeof quantity === 'number' &&
-          Number.isSafeInteger(quantity) &&
-          quantity > 0 &&
-          quantity <= 99
-        ) {
-          cart[id] = quantity;
-        }
-      }
-    }
+    const cart = sanitizeCart(parsed.cart, validProductIds);
 
     const profile = isUserProfile(parsed.profile) ? parsed.profile : undefined;
 
@@ -126,17 +81,7 @@ function readPersisted(): PersistedState {
       cart,
       orders: Array.isArray(parsed.orders) ? parsed.orders.filter(isOrderItem).slice(0, 100) : undefined,
       profile,
-      addresses: Array.isArray(parsed.addresses)
-        ? (() => {
-            const valid = parsed.addresses.filter(isAddressItem).slice(0, 20);
-            if (!valid.length) return undefined;
-            const defaultIndex = valid.findIndex((address) => address.isDefault);
-            return valid.map((address, index) => ({
-              ...address,
-              isDefault: defaultIndex === -1 ? index === 0 : index === defaultIndex,
-            }));
-          })()
-        : undefined,
+      addresses: normalizeAddresses(parsed.addresses),
       tournaments: Array.isArray(parsed.tournaments)
         ? parsed.tournaments.filter(isTournamentItem).slice(0, 100)
         : undefined,

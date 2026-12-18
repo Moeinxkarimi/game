@@ -45,6 +45,8 @@ export function isAddressItem(value: unknown): value is AddressItem {
       details: 500,
       postalAndPhone: 200,
     }) &&
+    (value.id as string).trim().length > 0 &&
+    (value.title as string).trim().length > 0 &&
     typeof value.isDefault === 'boolean';
 }
 
@@ -58,7 +60,9 @@ export function isTournamentItem(value: unknown): value is TournamentItem {
       title: 200,
       meta: 500,
       prize: 120,
-    });
+    }) &&
+    (value.id as string).trim().length > 0 &&
+    (value.title as string).trim().length > 0;
 }
 
 export function isUserProfile(value: unknown): value is UserProfile {
@@ -69,7 +73,9 @@ export function isUserProfile(value: unknown): value is UserProfile {
       email: 254,
       phone: 24,
       discordId: 50,
-    });
+    }) &&
+    (value.fullName as string).trim().length > 0 &&
+    (value.gamerTag as string).trim().length > 0;
 }
 
 export function sanitizeCart(

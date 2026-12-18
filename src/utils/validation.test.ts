@@ -90,6 +90,8 @@ test('profile validation enforces field size limits', () => {
   };
 
   assert.equal(isUserProfile(profile), true);
+  assert.equal(isUserProfile({ ...profile, fullName: '   ' }), false);
+  assert.equal(isUserProfile({ ...profile, gamerTag: '' }), false);
   assert.equal(isUserProfile({ ...profile, email: 'x'.repeat(255) }), false);
   assert.equal(isUserProfile({ ...profile, gamerTag: 12 }), false);
 });

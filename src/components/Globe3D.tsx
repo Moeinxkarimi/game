@@ -108,7 +108,7 @@ export function Globe3D() {
     };
 
     const onPointerDown = (e: PointerEvent) => {
-      if (e.button !== 0) return;
+      if (!e.isPrimary || e.button !== 0) return;
       dragging = true;
       lastX = e.clientX;
       lastY = e.clientY;
@@ -289,6 +289,7 @@ export function Globe3D() {
     >
       <canvas
         ref={canvasRef}
+        role="img"
         aria-label="کره سه‌بعدی شبکه سرورهای معین"
         className="w-full h-full block"
       />

@@ -126,7 +126,17 @@ function readPersisted(): PersistedState {
       cart,
       orders: Array.isArray(parsed.orders) ? parsed.orders.filter(isOrderItem) : undefined,
       profile,
-      addresses: Array.isArray(parsed.addresses) ? parsed.addresses.filter(isAddressItem) : undefined,
+      addresses: Array.isArray(parsed.addresses)
+        ? (() => {
+            const valid = parsed.addresses.filter(isAddressItem);
+            if (!valid.length) return undefined;
+            const defaultIndex = valid.findIndex((address) => address.isDefault);
+            return valid.map((address, index) => ({
+              ...address,
+              isDefault: defaultIndex === -1 ? index === 0 : index === defaultIndex,
+            }));
+          })()
+        : undefined,
       tournaments: Array.isArray(parsed.tournaments)
         ? parsed.tournaments.filter(isTournamentItem)
         : undefined,
@@ -230,13 +240,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   );
 
   const addToCart = (productId: string) => {
-    setCart((prev) => ({
-      ...prev,
-      [productId]: (prev[productId] || 0) + 1,
-    }));
+    if (!PRODUCTS.some((product) => product.id === productId)) return;
+    setCart((prev) => {
+      const current = prev[productId] || 0;
+      if (current >= 99) return prev;
+      return { ...prev, [productId]: current + 1 };
+    });
   };
 
   const updateCartQty = (productId: string, delta: 1 | -1) => {
+    if (!PRODUCTS.some((product) => product.id === productId)) return;
     setCart((prev) => {
       const cur = prev[productId] || 0;
       const next = cur + delta;
@@ -245,6 +258,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         delete copy[productId];
         return copy;
       }
+      if (next > 99) return prev;
       return { ...prev, [productId]: next };
     });
   };
@@ -257,7 +271,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (!firstProduct) return null;
 
     const totalItems = entries.reduce((acc, [, q]) => acc + q, 0);
-    const orderNumber = `#MN-${Math.floor(4100 + Math.random() * 890)}`;
+    const now = new Date();
+    const orderNumber = `#MN-${now.getTime().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+    const orderDate = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
+      dateStyle: 'long',
+    }).format(now);
+    const orderTime = new Intl.DateTimeFormat('fa-IR', {
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(now);
     const summaryTitle =
       entries.length > 1
         ? `${firstProduct.title} و ${(entries.length - 1).toLocaleString('fa-IR')} کالای دیگر`
@@ -265,7 +287,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
     const newOrder: OrderItem = {
       id: orderNumber,
-      date: '۲۷ آذر ۱۴۰۵',
+      date: orderDate,
       status: 'shipping',
       statusLabel: 'ثبت‌شده · در انتظار ارسال',
       productTitle: summaryTitle,
@@ -275,7 +297,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       actionLabel: 'پیگیری مرسوله',
       defaultOpen: true,
       timeline: [
-        { title: 'ثبت سفارش', time: '۲۷ آذر · اکنون', done: true },
+        { title: 'ثبت سفارش آزمایشی', time: orderTime, done: true },
         { title: 'تایید و کنترل کیفی', time: 'در صف بررسی', done: false },
         { title: 'تحویل به پیک معین', time: 'به‌زودی', done: false },
         { title: 'تحویل به مشتری', time: 'در انتظار ارسال', done: false },
@@ -289,16 +311,23 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   };
 
   const updateProfile = (next: UserProfile) => {
-    setProfile(next);
+    setProfile({
+      fullName: next.fullName.trim(),
+      gamerTag: next.gamerTag.trim(),
+      email: next.email.trim(),
+      phone: next.phone.trim(),
+      discordId: next.discordId.trim(),
+    });
   };
 
   const setDefaultAddress = (id: string) => {
-    setAddresses((prev) =>
-      prev.map((addr) => ({
-        ...addr,
-        isDefault: addr.id === id,
-      })),
-    );
+    setAddresses((prev) => {
+      if (!prev.some((address) => address.id === id)) return prev;
+      return prev.map((address) => ({
+        ...address,
+        isDefault: address.id === id,
+      }));
+    });
   };
 
   const registerTournamentFromContact = (data: {

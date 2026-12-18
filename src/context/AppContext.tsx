@@ -22,6 +22,7 @@ import {
   normalizeAddresses,
   sanitizeCart,
 } from '../utils/validation';
+import { resolveLocationHash } from '../utils/navigation';
 
 interface AppContextValue {
   activePage: PageRoute;
@@ -100,13 +101,9 @@ function readPersisted(): PersistedState {
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const initial = useMemo(() => readPersisted(), []);
 
-  const [activePage, setActivePage] = useState<PageRoute>(() => {
-    const hash = window.location.hash.replace('#', '');
-    if (hash === 'store' || hash === 'ads' || hash === 'account') {
-      return hash;
-    }
-    return 'home';
-  });
+  const [activePage, setActivePage] = useState<PageRoute>(
+    () => resolveLocationHash(window.location.hash).page,
+  );
 
   const [cart, setCart] = useState<Record<string, number>>(initial.cart ?? {});
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -139,17 +136,28 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [cart, orders, profile, addresses, tournaments, clubPoints]);
 
   useEffect(() => {
-    const onHashChange = () => {
-      const hash = window.location.hash.replace('#', '');
-      if (hash === 'home' || hash === 'store' || hash === 'ads' || hash === 'account') {
-        setActivePage(hash);
-      }
+    let scrollFrame = 0;
+
+    const syncLocation = () => {
+      const { page, sectionId } = resolveLocationHash(window.location.hash);
+      setActivePage(page);
+      window.cancelAnimationFrame(scrollFrame);
+      scrollFrame = window.requestAnimationFrame(() => {
+        if (sectionId) {
+          document.getElementById(sectionId)?.scrollIntoView({ behavior: 'auto', block: 'start' });
+        } else {
+          window.scrollTo({ top: 0, behavior: 'auto' });
+        }
+      });
     };
-    window.addEventListener('hashchange', onHashChange);
-    window.addEventListener('popstate', onHashChange);
+
+    syncLocation();
+    window.addEventListener('hashchange', syncLocation);
+    window.addEventListener('popstate', syncLocation);
     return () => {
-      window.removeEventListener('hashchange', onHashChange);
-      window.removeEventListener('popstate', onHashChange);
+      window.removeEventListener('hashchange', syncLocation);
+      window.removeEventListener('popstate', syncLocation);
+      window.cancelAnimationFrame(scrollFrame);
     };
   }, []);
 
@@ -251,18 +259,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       ],
     };
 
-    setOrders((prev) => [newOrder, ...prev]);
+    setOrders((prev) => [newOrder, ...prev].slice(0, 100));
     setCart({});
     return orderNumber;
   };
 
   const updateProfile = (next: UserProfile) => {
     setProfile({
-      fullName: next.fullName.trim(),
-      gamerTag: next.gamerTag.trim(),
-      email: next.email.trim(),
-      phone: next.phone.trim(),
-      discordId: next.discordId.trim(),
+      fullName: next.fullName.trim().slice(0, 80),
+      gamerTag: next.gamerTag.trim().slice(0, 40),
+      email: next.email.trim().slice(0, 254),
+      phone: next.phone.trim().slice(0, 24),
+      discordId: next.discordId.trim().slice(0, 50),
     });
   };
 
@@ -299,7 +307,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       meta: `ارتباط: ${contact}${notes ? ` · ${notes}` : ''}`,
       prize: 'جایزه فصل جدید',
     };
-    setTournaments((prev) => [item, ...prev]);
+    setTournaments((prev) => [item, ...prev].slice(0, 100));
   };
 
   return (

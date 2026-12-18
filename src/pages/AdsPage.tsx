@@ -1,5 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { AD_PLANS } from '../data/moeinData';
+import { copyTextToClipboard } from '../utils/clipboard';
 
 export function AdsPage() {
   const [selectedPlanPrice, setSelectedPlanPrice] = useState<number>(100000);
@@ -9,13 +10,27 @@ export function AdsPage() {
   const [publishTime, setPublishTime] = useState('');
   const [notes, setNotes] = useState('');
   const [copied, setCopied] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
+  const [isCopying, setIsCopying] = useState(false);
+
+  useEffect(() => {
+    if (!copied && !copyFailed) return;
+    const timeoutId = window.setTimeout(() => {
+      setCopied(false);
+      setCopyFailed(false);
+    }, 3500);
+    return () => window.clearTimeout(timeoutId);
+  }, [copied, copyFailed]);
 
   const activePlan = useMemo(
     () => AD_PLANS.find((p) => p.price === selectedPlanPrice) ?? AD_PLANS[3],
     [selectedPlanPrice],
   );
 
-  const numericLinks = Math.max(0, Math.min(20, parseInt(linksCount || '0', 10) || 0));
+  const parsedLinks = Number(linksCount);
+  const numericLinks = Number.isFinite(parsedLinks)
+    ? Math.max(0, Math.min(20, Math.trunc(parsedLinks)))
+    : 0;
   const linksPrice = numericLinks * 20000;
   const totalPrice = activePlan.price + linksPrice;
 
@@ -38,12 +53,19 @@ export function AdsPage() {
   }, [brand, sender, activePlan, numericLinks, linksPrice, publishTime, totalPrice, notes]);
 
   const handleCopy = async () => {
+    if (isCopying) return;
+    setIsCopying(true);
+    setCopied(false);
+    setCopyFailed(false);
     try {
-      await navigator.clipboard.writeText(orderText);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 3500);
+      const success = await copyTextToClipboard(orderText);
+      setCopied(success);
+      setCopyFailed(!success);
     } catch {
       setCopied(false);
+      setCopyFailed(true);
+    } finally {
+      setIsCopying(false);
     }
   };
 
@@ -109,7 +131,16 @@ export function AdsPage() {
             return (
               <article
                 key={plan.id}
+                role="button"
+                tabIndex={0}
+                aria-pressed={isSelected}
                 onClick={() => setSelectedPlanPrice(plan.price)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    setSelectedPlanPrice(plan.price);
+                  }
+                }}
                 className={`rounded-[14px] md:rounded-2xl p-3.5 md:p-6 border-[1.5px] cursor-pointer transition-all duration-200 flex flex-col gap-1.5 md:gap-2.5 ${
                   plan.vip
                     ? `bg-[#111] text-white ${
@@ -266,8 +297,14 @@ export function AdsPage() {
                     type="number"
                     min={0}
                     max={20}
+                    step={1}
                     value={linksCount}
                     onChange={(e) => setLinksCount(e.target.value)}
+                    onBlur={() => {
+                      const parsed = Number(linksCount);
+                      const normalized = Number.isFinite(parsed) ? Math.trunc(parsed) : 0;
+                      setLinksCount(String(Math.max(0, Math.min(20, normalized))));
+                    }}
                     className="w-full bg-white border border-[#d4d8e4] rounded-[10px] px-3 md:px-3.5 py-2.5 md:py-[11px] text-[13.5px] md:text-sm text-[var(--ink)] outline-none focus:border-[var(--cobalt)] focus:ring-3 focus:ring-[#2f63ff]/12 tabular-nums"
                   />
                 </div>
@@ -335,9 +372,10 @@ export function AdsPage() {
                 <button
                   type="button"
                   onClick={handleCopy}
-                  className="flex-1 inline-flex items-center justify-center h-[42px] px-5 rounded-full border-[1.5px] border-[var(--cobalt)] bg-[var(--cobalt)] text-white text-[13px] md:text-[13.5px] font-semibold cursor-pointer transition-colors hover:bg-[var(--cobalt-dark)] hover:border-[var(--cobalt-dark)] whitespace-nowrap"
+                  disabled={isCopying}
+                  className="flex-1 inline-flex disabled:opacity-60 disabled:cursor-wait items-center justify-center h-[42px] px-5 rounded-full border-[1.5px] border-[var(--cobalt)] bg-[var(--cobalt)] text-white text-[13px] md:text-[13.5px] font-semibold cursor-pointer transition-colors hover:bg-[var(--cobalt-dark)] hover:border-[var(--cobalt-dark)] whitespace-nowrap"
                 >
-                  کپی متن سفارش
+                  {isCopying ? 'در حال کپی…' : 'کپی متن سفارش'}
                 </button>
                 <a
                   href="https://rubika.ir/Moeinx_ads"
@@ -350,8 +388,13 @@ export function AdsPage() {
               </div>
 
               {copied && (
-                <div className="text-[12.5px] md:text-[13px] text-[#6ee7b7] font-semibold text-center">
+                <div role="status" className="text-[12.5px] md:text-[13px] text-[#6ee7b7] font-semibold text-center">
                   متن سفارش کپی شد! حالا آن را در روبیکا برای Moeinx_ads بفرستید.
+                </div>
+              )}
+              {copyFailed && (
+                <div role="status" className="text-[12.5px] md:text-[13px] text-[#fbbf24] font-semibold text-center">
+                  کپی خودکار ممکن نشد؛ متن داخل کادر بالا را انتخاب و کپی کنید.
                 </div>
               )}
             </div>

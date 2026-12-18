@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   INITIAL_ADDRESSES,
   INITIAL_ORDERS,
@@ -13,6 +13,16 @@ import type {
   TournamentItem,
   UserProfile,
 } from '../types';
+import {
+  isOrderItem,
+  isTournamentItem,
+  isUserProfile,
+  isRecord,
+  normalizeAddresses,
+  sanitizeCart,
+  uniqueById,
+} from '../utils/validation';
+import { resolveLocationHash } from '../utils/navigation';
 
 interface AppContextValue {
   activePage: PageRoute;
@@ -58,7 +68,31 @@ interface PersistedState {
 function readPersisted(): PersistedState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? (JSON.parse(raw) as PersistedState) : {};
+    if (!raw) return {};
+
+    const parsed: unknown = JSON.parse(raw);
+    if (!isRecord(parsed)) return {};
+
+    const validProductIds = new Set(PRODUCTS.map((product) => product.id));
+    const cart = sanitizeCart(parsed.cart, validProductIds);
+
+    const profile = isUserProfile(parsed.profile) ? parsed.profile : undefined;
+
+    return {
+      cart,
+      orders: Array.isArray(parsed.orders) ? uniqueById(parsed.orders.slice(0, 100).filter(isOrderItem)) : undefined,
+      profile,
+      addresses: normalizeAddresses(parsed.addresses),
+      tournaments: Array.isArray(parsed.tournaments)
+        ? uniqueById(parsed.tournaments.slice(0, 100).filter(isTournamentItem))
+        : undefined,
+      clubPoints: typeof parsed.clubPoints === 'number' &&
+        Number.isSafeInteger(parsed.clubPoints) &&
+        parsed.clubPoints >= 0 &&
+        parsed.clubPoints <= 1_000_000_000
+        ? parsed.clubPoints
+        : undefined,
+    };
   } catch {
     return {};
   }
@@ -67,16 +101,15 @@ function readPersisted(): PersistedState {
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const initial = useMemo(() => readPersisted(), []);
 
-  const [activePage, setActivePage] = useState<PageRoute>(() => {
-    const hash = window.location.hash.replace('#', '');
-    if (hash === 'store' || hash === 'ads' || hash === 'account') {
-      return hash;
-    }
-    return 'home';
-  });
+  const [activePage, setActivePage] = useState<PageRoute>(
+    () => resolveLocationHash(window.location.hash).page,
+  );
 
   const [cart, setCart] = useState<Record<string, number>>(initial.cart ?? {});
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const openCart = useCallback(() => setIsCartOpen(true), []);
+  const closeCart = useCallback(() => setIsCartOpen(false), []);
+  const navigationTimer = useRef<number | null>(null);
   const [orders, setOrders] = useState<OrderItem[]>(initial.orders ?? INITIAL_ORDERS);
   const [profile, setProfile] = useState<UserProfile>(initial.profile ?? INITIAL_PROFILE);
   const [addresses, setAddresses] = useState<AddressItem[]>(
@@ -86,6 +119,22 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     initial.tournaments ?? INITIAL_TOURNAMENTS,
   );
   const [clubPoints, setClubPoints] = useState<number>(initial.clubPoints ?? 2400);
+
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== STORAGE_KEY && event.key !== null) return;
+      const latest = readPersisted();
+      setCart(latest.cart ?? {});
+      setOrders(latest.orders ?? INITIAL_ORDERS);
+      setProfile(latest.profile ?? INITIAL_PROFILE);
+      setAddresses(latest.addresses ?? INITIAL_ADDRESSES);
+      setTournaments(latest.tournaments ?? INITIAL_TOURNAMENTS);
+      setClubPoints(latest.clubPoints ?? 2400);
+    };
+
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
 
   useEffect(() => {
     try {
@@ -104,24 +153,50 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [cart, orders, profile, addresses, tournaments, clubPoints]);
 
   useEffect(() => {
-    const onHashChange = () => {
-      const hash = window.location.hash.replace('#', '');
-      if (hash === 'home' || hash === 'store' || hash === 'ads' || hash === 'account') {
-        setActivePage(hash);
+    let scrollFrame = 0;
+
+    const syncLocation = () => {
+      if (navigationTimer.current !== null) {
+        window.clearTimeout(navigationTimer.current);
+        navigationTimer.current = null;
       }
+      const { page, sectionId } = resolveLocationHash(window.location.hash);
+      setActivePage(page);
+      window.cancelAnimationFrame(scrollFrame);
+      scrollFrame = window.requestAnimationFrame(() => {
+        if (sectionId) {
+          document.getElementById(sectionId)?.scrollIntoView({ behavior: 'auto', block: 'start' });
+        } else {
+          window.scrollTo({ top: 0, behavior: 'auto' });
+        }
+      });
     };
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
+
+    syncLocation();
+    window.addEventListener('hashchange', syncLocation);
+    window.addEventListener('popstate', syncLocation);
+    return () => {
+      window.removeEventListener('hashchange', syncLocation);
+      window.removeEventListener('popstate', syncLocation);
+      window.cancelAnimationFrame(scrollFrame);
+      if (navigationTimer.current !== null) window.clearTimeout(navigationTimer.current);
+    };
   }, []);
 
   const navigate = (page: PageRoute, sectionId?: string) => {
     setActivePage(page);
     setIsCartOpen(false);
-    if (window.location.hash !== `#${page}`) {
-      window.history.replaceState(null, '', `#${page}`);
+    const targetHash = sectionId ? `#${sectionId}` : `#${page}`;
+    if (window.location.hash !== targetHash) {
+      window.history.pushState(null, '', targetHash);
+    }
+    if (navigationTimer.current !== null) {
+      window.clearTimeout(navigationTimer.current);
+      navigationTimer.current = null;
     }
     if (sectionId) {
-      window.setTimeout(() => {
+      navigationTimer.current = window.setTimeout(() => {
+        navigationTimer.current = null;
         const el = document.getElementById(sectionId);
         if (el) {
           el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -149,13 +224,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   );
 
   const addToCart = (productId: string) => {
-    setCart((prev) => ({
-      ...prev,
-      [productId]: (prev[productId] || 0) + 1,
-    }));
+    if (!PRODUCTS.some((product) => product.id === productId)) return;
+    setCart((prev) => {
+      const current = prev[productId] || 0;
+      if (current >= 99) return prev;
+      return { ...prev, [productId]: current + 1 };
+    });
   };
 
   const updateCartQty = (productId: string, delta: 1 | -1) => {
+    if (!PRODUCTS.some((product) => product.id === productId)) return;
     setCart((prev) => {
       const cur = prev[productId] || 0;
       const next = cur + delta;
@@ -164,6 +242,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         delete copy[productId];
         return copy;
       }
+      if (next > 99) return prev;
       return { ...prev, [productId]: next };
     });
   };
@@ -176,7 +255,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (!firstProduct) return null;
 
     const totalItems = entries.reduce((acc, [, q]) => acc + q, 0);
-    const orderNumber = `#MN-${Math.floor(4100 + Math.random() * 890)}`;
+    const now = new Date();
+    const orderNumber = `#MN-${now.getTime().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+    const orderDate = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
+      dateStyle: 'long',
+    }).format(now);
+    const orderTime = new Intl.DateTimeFormat('fa-IR', {
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(now);
     const summaryTitle =
       entries.length > 1
         ? `${firstProduct.title} و ${(entries.length - 1).toLocaleString('fa-IR')} کالای دیگر`
@@ -184,40 +271,45 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
     const newOrder: OrderItem = {
       id: orderNumber,
-      date: '۲۷ آذر ۱۴۰۵',
-      status: 'shipping',
-      statusLabel: 'ثبت‌شده · در انتظار ارسال',
+      date: orderDate,
+      status: 'draft',
+      statusLabel: 'پیش‌نویس محلی · پرداخت‌نشده',
       productTitle: summaryTitle,
       productMeta: `تعداد کل: ${totalItems.toLocaleString('fa-IR')} عدد · گارانتی ۱۸ ماهه معین`,
       productImg: firstProduct.img,
       price: cartTotal,
-      actionLabel: 'پیگیری مرسوله',
+      actionLabel: 'مشاهده جزئیات',
       defaultOpen: true,
       timeline: [
-        { title: 'ثبت سفارش', time: '۲۷ آذر · اکنون', done: true },
-        { title: 'تایید و کنترل کیفی', time: 'در صف بررسی', done: false },
-        { title: 'تحویل به پیک معین', time: 'به‌زودی', done: false },
-        { title: 'تحویل به مشتری', time: 'در انتظار ارسال', done: false },
+        { title: 'ساخت پیش‌نویس آزمایشی', time: orderTime, done: true },
+        { title: 'پرداخت آنلاین', time: 'در این نسخه فعال نیست', done: false },
+        { title: 'ثبت سفارش واقعی', time: 'نیازمند اتصال بک‌اند و درگاه پرداخت', done: false },
       ],
     };
 
-    setOrders((prev) => [newOrder, ...prev]);
-    setClubPoints((prev) => prev + Math.max(100, Math.round(cartTotal / 100000)));
+    setOrders((prev) => [newOrder, ...prev].slice(0, 100));
     setCart({});
     return orderNumber;
   };
 
   const updateProfile = (next: UserProfile) => {
-    setProfile(next);
+    setProfile({
+      fullName: next.fullName.trim().slice(0, 80),
+      gamerTag: next.gamerTag.trim().slice(0, 40),
+      email: next.email.trim().slice(0, 254),
+      phone: next.phone.trim().slice(0, 24),
+      discordId: next.discordId.trim().slice(0, 50),
+    });
   };
 
   const setDefaultAddress = (id: string) => {
-    setAddresses((prev) =>
-      prev.map((addr) => ({
-        ...addr,
-        isDefault: addr.id === id,
-      })),
-    );
+    setAddresses((prev) => {
+      if (!prev.some((address) => address.id === id)) return prev;
+      return prev.map((address) => ({
+        ...address,
+        isDefault: address.id === id,
+      }));
+    });
   };
 
   const registerTournamentFromContact = (data: {
@@ -228,16 +320,30 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     notes: string;
   }) => {
     if (data.topic !== 'ثبت‌نام تورنمنت') return;
+    const name = data.name.trim().slice(0, 80);
+    const contact = data.contact.trim().slice(0, 120);
+    const game = data.game.trim().slice(0, 40);
+    const notes = data.notes.trim().slice(0, 500);
+    if (!name || !contact || !game) return;
+
     const item: TournamentItem = {
-      id: `req-${Date.now()}`,
-      code: `${data.game.toUpperCase()} // OPEN`,
-      startDate: 'ثبت‌شده امروز',
-      statusLabel: 'در انتظار تایید ادمین',
-      title: `ثبت‌نام ${data.game} — ${data.name}`,
-      meta: `ارتباط: ${data.contact}${data.notes ? ` · ${data.notes}` : ''}`,
+      id: `req-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      code: `${game.toUpperCase()} // OPEN`,
+      startDate: `درخواست: ${new Intl.DateTimeFormat('fa-IR-u-ca-persian', { dateStyle: 'medium' }).format(new Date())}`,
+      statusLabel: 'پیش‌نویس محلی · ارسال‌نشده',
+      title: `ثبت‌نام ${game} — ${name}`,
+      meta: `ارتباط: ${contact}${notes ? ` · ${notes}` : ''}`,
       prize: 'جایزه فصل جدید',
     };
-    setTournaments((prev) => [item, ...prev]);
+    setTournaments((prev) => {
+      const alreadyExists = prev.some(
+        (existing) =>
+          existing.statusLabel === item.statusLabel &&
+          existing.title === item.title &&
+          existing.meta === item.meta,
+      );
+      return alreadyExists ? prev : [item, ...prev].slice(0, 100);
+    });
   };
 
   return (
@@ -249,8 +355,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         cartCount,
         cartTotal,
         isCartOpen,
-        openCart: () => setIsCartOpen(true),
-        closeCart: () => setIsCartOpen(false),
+        openCart,
+        closeCart,
         addToCart,
         updateCartQty,
         checkoutCart,

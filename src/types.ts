@@ -34,7 +34,7 @@ export interface OrderTimelineStep {
 export interface OrderItem {
   id: string;
   date: string;
-  status: 'shipping' | 'done';
+  status: 'shipping' | 'done' | 'draft';
   statusLabel: string;
   productTitle: string;
   productMeta: string;

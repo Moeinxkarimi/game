@@ -96,15 +96,19 @@ export function Globe3D() {
       '(prefers-reduced-motion: reduce)',
     ).matches;
 
+    let renderFrame: (now: number) => void = () => {};
+
     const sizeGlobe = () => {
       w = stage.clientWidth;
       h = stage.clientHeight;
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       cv.width = Math.round(w * dpr);
       cv.height = Math.round(h * dpr);
+      if (prefersReducedMotion) renderFrame(performance.now());
     };
 
     const onPointerDown = (e: PointerEvent) => {
+      if (!e.isPrimary || e.button !== 0) return;
       dragging = true;
       lastX = e.clientX;
       lastY = e.clientY;
@@ -117,6 +121,7 @@ export function Globe3D() {
       tilt = Math.max(-0.6, Math.min(0.6, tilt + (e.clientY - lastY) * 0.006));
       lastX = e.clientX;
       lastY = e.clientY;
+      if (prefersReducedMotion) renderFrame(performance.now());
     };
 
     const onPointerUp = () => {
@@ -247,8 +252,11 @@ export function Globe3D() {
         });
         g.globalAlpha = 1;
       }
-      rafId = requestAnimationFrame(drawGlobe);
+      if (!prefersReducedMotion) {
+        rafId = requestAnimationFrame(drawGlobe);
+      }
     };
+    renderFrame = drawGlobe;
 
     stage.addEventListener('pointerdown', onPointerDown);
     stage.addEventListener('pointermove', onPointerMove);
@@ -273,7 +281,7 @@ export function Globe3D() {
     <div
       ref={stageRef}
       title="برای چرخش کره سه‌بعدی بکشید"
-      className="relative aspect-square max-w-[340px] md:max-w-[520px] w-full mx-auto rounded-[20px] md:rounded-[24px] border border-[var(--border)] overflow-hidden cursor-grab active:cursor-grabbing select-none"
+      className="relative aspect-square max-w-[340px] md:max-w-[520px] w-full mx-auto rounded-[20px] md:rounded-[24px] border border-[var(--border)] overflow-hidden cursor-grab active:cursor-grabbing select-none touch-none"
       style={{
         background:
           'radial-gradient(circle at 50% 45%, #eef2ff 0%, #f7f8fc 58%, #ffffff 100%)',
@@ -281,6 +289,7 @@ export function Globe3D() {
     >
       <canvas
         ref={canvasRef}
+        role="img"
         aria-label="کره سه‌بعدی شبکه سرورهای معین"
         className="w-full h-full block"
       />

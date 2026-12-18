@@ -114,7 +114,8 @@ export function StorePage() {
               <button
                 type="button"
                 onClick={() => addToCart('pro-kit')}
-                className="inline-flex items-center justify-center h-[38px] md:h-10 px-[18px] md:px-5 rounded-full border-[1.5px] border-[var(--cobalt)] bg-[var(--cobalt)] text-white text-[12.5px] md:text-[13px] font-semibold cursor-pointer transition-colors hover:bg-[var(--cobalt-dark)] hover:border-[var(--cobalt-dark)] whitespace-nowrap"
+                disabled={cart['pro-kit'] >= 99}
+                className="inline-flex disabled:opacity-50 disabled:cursor-not-allowed items-center justify-center h-[38px] md:h-10 px-[18px] md:px-5 rounded-full border-[1.5px] border-[var(--cobalt)] bg-[var(--cobalt)] text-white text-[12.5px] md:text-[13px] font-semibold cursor-pointer transition-colors hover:bg-[var(--cobalt-dark)] hover:border-[var(--cobalt-dark)] whitespace-nowrap"
               >
                 {isBundleAdded ? 'در سبد خرید ✓' : 'افزودن پکیج به سبد'}
               </button>
@@ -122,6 +123,12 @@ export function StorePage() {
           </div>
         </article>
       </section>
+
+      <div role="note" className="max-w-[1312px] mx-auto px-4 md:px-10">
+        <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs md:text-sm leading-6 text-amber-900">
+          این فروشگاه در حال حاضر پیش‌نمایش است؛ قیمت و موجودی محصولات نمونه‌اند و پرداخت یا ارسال آنلاین هنوز فعال نیست.
+        </p>
+      </div>
 
       {/* CONTROLS */}
       <section id="catalog" className="max-w-[1312px] mx-auto px-4 md:px-10 pt-0 pb-5 md:pt-3 md:pb-7">
@@ -134,6 +141,7 @@ export function StorePage() {
                   key={cat.key}
                   type="button"
                   onClick={() => setActiveCat(cat.key)}
+                  aria-pressed={active}
                   className={`flex-none border rounded-full px-3.5 md:px-4 py-[7px] md:py-2 text-[12.5px] md:text-[13px] font-semibold cursor-pointer transition-colors whitespace-nowrap ${
                     active
                       ? 'border-[var(--cobalt)] bg-[var(--cobalt)] text-white'
@@ -149,6 +157,7 @@ export function StorePage() {
           <div className="grid grid-cols-[1fr_auto] md:flex items-center gap-2 md:gap-2.5">
             <input
               type="search"
+              aria-label="جستجو در تجهیزات"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="جستجو در تجهیزات..."
@@ -220,7 +229,9 @@ export function StorePage() {
                       <button
                         type="button"
                         onClick={() => addToCart(p.id)}
-                        className={`h-9 md:h-[38px] px-3.5 md:px-4 rounded-full border-[1.5px] border-[var(--cobalt)] text-xs md:text-[12.5px] font-bold cursor-pointer transition-colors whitespace-nowrap ${
+                        disabled={cart[p.id] >= 99}
+                        aria-label={cart[p.id] >= 99 ? 'حداکثر تعداد در سبد خرید' : `افزودن ${p.title} به سبد خرید`}
+                        className={`h-9 disabled:opacity-50 disabled:cursor-not-allowed md:h-[38px] px-3.5 md:px-4 rounded-full border-[1.5px] border-[var(--cobalt)] text-xs md:text-[12.5px] font-bold cursor-pointer transition-colors whitespace-nowrap ${
                           inCart
                             ? 'bg-[var(--cobalt)] text-white'
                             : 'bg-transparent text-[var(--cobalt)] hover:bg-[var(--cobalt)] hover:text-white'

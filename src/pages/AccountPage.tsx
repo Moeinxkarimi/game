@@ -3,7 +3,7 @@ import { SafeImage } from '../components/SafeImage';
 import { useApp } from '../context/AppContext';
 
 type AccountTab = 'orders' | 'profile' | 'addresses' | 'tournaments';
-type OrderFilter = 'all' | 'shipping' | 'done';
+type OrderFilter = 'all' | 'shipping' | 'done' | 'draft';
 
 export function AccountPage() {
   const {
@@ -28,10 +28,29 @@ export function AccountPage() {
 
   const [formState, setFormState] = useState(profile);
   const [profileSaved, setProfileSaved] = useState(false);
+  const [profileError, setProfileError] = useState('');
+
+  useEffect(() => {
+    if (!profileSaved) return;
+    const timeoutId = window.setTimeout(() => setProfileSaved(false), 3500);
+    return () => window.clearTimeout(timeoutId);
+  }, [profileSaved]);
 
   useEffect(() => {
     setFormState(profile);
   }, [profile]);
+
+  useEffect(() => {
+    setOpenTimelines((previous) => {
+      const next = { ...previous };
+      orders.forEach((order) => {
+        if (order.defaultOpen && next[order.id] === undefined) {
+          next[order.id] = true;
+        }
+      });
+      return next;
+    });
+  }, [orders]);
 
   const filteredOrders = useMemo(() => {
     if (orderFilter === 'all') return orders;
@@ -44,9 +63,23 @@ export function AccountPage() {
 
   const handleProfileSave = (e: React.FormEvent) => {
     e.preventDefault();
-    updateProfile(formState);
+    const nextProfile = {
+      ...formState,
+      fullName: formState.fullName.trim(),
+      gamerTag: formState.gamerTag.trim(),
+      email: formState.email.trim(),
+      phone: formState.phone.trim(),
+      discordId: formState.discordId.trim(),
+    };
+    if (!nextProfile.fullName || !nextProfile.gamerTag) {
+      setProfileError('نام و گیمرتگ نمی‌توانند خالی باشند.');
+      setProfileSaved(false);
+      return;
+    }
+    updateProfile(nextProfile);
+    setFormState(nextProfile);
+    setProfileError('');
     setProfileSaved(true);
-    window.setTimeout(() => setProfileSaved(false), 3500);
   };
 
   const avatarInitial = profile.fullName.trim().charAt(0) || 'م';
@@ -73,7 +106,7 @@ export function AccountPage() {
               dir="ltr"
               className="font-mono-code text-[11.5px] md:text-[13px] text-white/70 text-right break-words"
             >
-              @{profile.gamerTag} · discord: {profile.discordId} · Tehran, IR
+              @{profile.gamerTag} · discord: {profile.discordId}
             </p>
           </div>
         </div>
@@ -84,7 +117,7 @@ export function AccountPage() {
               {orders.length.toLocaleString('fa-IR')}
             </div>
             <div className="text-[11px] md:text-xs text-white/68 mt-[3px] md:mt-1">
-              سفارش ثبت‌شده
+              سفارش و پیش‌نویس
             </div>
           </div>
 
@@ -99,14 +132,18 @@ export function AccountPage() {
 
           <div className="bg-white/6 border border-white/12 rounded-xl md:rounded-[14px] py-2.5 px-2 md:py-3.5 md:px-5 text-center md:text-right md:min-w-[140px]">
             <div className="font-disp text-[22px] md:text-[28px] leading-[1.1] text-white tabular-nums">
-              {(tournaments.length + 1).toLocaleString('fa-IR')}
+              {tournaments.length.toLocaleString('fa-IR')}
             </div>
             <div className="text-[11px] md:text-xs text-white/68 mt-[3px] md:mt-1">
-              تورنمنت فعال
+              تورنمنت و درخواست
             </div>
           </div>
         </div>
       </section>
+
+      <p role="note" className="mb-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs md:text-sm leading-6 text-amber-900">
+        اطلاعات اولیه این پنل نمونه نمایشی است؛ تغییرات حساب و پیش‌نویس‌ها فقط در مرورگر ذخیره می‌شوند و هنوز به حساب کاربری یا سامانه سفارش واقعی متصل نیستند.
+      </p>
 
       {/* DASHBOARD GRID */}
       <div className="grid grid-cols-1 lg:grid-cols-[270px_1fr] gap-5 md:gap-8 items-start">
@@ -117,6 +154,7 @@ export function AccountPage() {
           <button
             type="button"
             onClick={() => setActiveTab('orders')}
+            aria-pressed={activeTab === 'orders'}
             className={`flex-none lg:w-full inline-flex lg:flex items-center justify-between gap-2 px-3.5 py-[9px] md:px-4 md:py-[13px] rounded-[10px] md:rounded-[11px] border-0 text-[13px] md:text-sm font-semibold cursor-pointer text-right transition-colors whitespace-nowrap ${
               activeTab === 'orders'
                 ? 'bg-[var(--ink)] text-white'
@@ -132,6 +170,7 @@ export function AccountPage() {
           <button
             type="button"
             onClick={() => setActiveTab('profile')}
+            aria-pressed={activeTab === 'profile'}
             className={`flex-none lg:w-full inline-flex lg:flex items-center justify-between px-3.5 py-[9px] md:px-4 md:py-[13px] rounded-[10px] md:rounded-[11px] border-0 text-[13px] md:text-sm font-semibold cursor-pointer text-right transition-colors whitespace-nowrap ${
               activeTab === 'profile'
                 ? 'bg-[var(--ink)] text-white'
@@ -144,6 +183,7 @@ export function AccountPage() {
           <button
             type="button"
             onClick={() => setActiveTab('addresses')}
+            aria-pressed={activeTab === 'addresses'}
             className={`flex-none lg:w-full inline-flex lg:flex items-center justify-between px-3.5 py-[9px] md:px-4 md:py-[13px] rounded-[10px] md:rounded-[11px] border-0 text-[13px] md:text-sm font-semibold cursor-pointer text-right transition-colors whitespace-nowrap ${
               activeTab === 'addresses'
                 ? 'bg-[var(--ink)] text-white'
@@ -156,6 +196,7 @@ export function AccountPage() {
           <button
             type="button"
             onClick={() => setActiveTab('tournaments')}
+            aria-pressed={activeTab === 'tournaments'}
             className={`flex-none lg:w-full inline-flex lg:flex items-center justify-between px-3.5 py-[9px] md:px-4 md:py-[13px] rounded-[10px] md:rounded-[11px] border-0 text-[13px] md:text-sm font-semibold cursor-pointer text-right transition-colors whitespace-nowrap ${
               activeTab === 'tournaments'
                 ? 'bg-[var(--ink)] text-white'
@@ -180,6 +221,7 @@ export function AccountPage() {
                       { key: 'all', label: 'همه' },
                       { key: 'shipping', label: 'در حال ارسال' },
                       { key: 'done', label: 'تحویل‌شده' },
+                      { key: 'draft', label: 'پیش‌نویس آزمایشی' },
                     ] as const
                   ).map((f) => {
                     const active = orderFilter === f.key;
@@ -202,8 +244,14 @@ export function AccountPage() {
               </div>
 
               <div className="flex flex-col gap-3.5 md:gap-[18px]">
+                {filteredOrders.length === 0 && (
+                  <p className="rounded-xl border border-dashed border-[var(--border)] p-6 text-center text-sm text-[var(--muted2)]">
+                    سفارشی در این دسته وجود ندارد.
+                  </p>
+                )}
                 {filteredOrders.map((order) => {
                   const isOpen = Boolean(openTimelines[order.id]);
+                  const timelineId = `timeline-${order.id.replace(/[^a-zA-Z0-9_-]/g, '')}`;
                   return (
                     <article
                       key={order.id}
@@ -225,7 +273,9 @@ export function AccountPage() {
                           className={`px-2.5 md:px-3 py-1 md:py-[5px] rounded-full text-[11px] md:text-xs font-bold ${
                             order.status === 'shipping'
                               ? 'bg-[#2f63ff]/10 text-[var(--cobalt-dark)]'
-                              : 'bg-[#0f9d58]/12 text-[#0a733f]'
+                              : order.status === 'done'
+                                ? 'bg-[#0f9d58]/12 text-[#0a733f]'
+                                : 'bg-amber-50 text-amber-800'
                           }`}
                         >
                           {order.statusLabel}
@@ -256,6 +306,8 @@ export function AccountPage() {
                           <button
                             type="button"
                             onClick={() => toggleTimeline(order.id)}
+                            aria-expanded={isOpen}
+                            aria-controls={timelineId}
                             className="h-[34px] md:h-9 px-3.5 md:px-4 rounded-full border-[1.5px] border-[var(--border)] bg-white text-[var(--ink)] text-xs md:text-[12.5px] font-semibold cursor-pointer transition-colors hover:border-[var(--cobalt)] hover:text-[var(--cobalt)] whitespace-nowrap"
                           >
                             {order.actionLabel}
@@ -264,7 +316,7 @@ export function AccountPage() {
                       </div>
 
                       {isOpen && (
-                        <div className="mt-3.5 md:mt-[18px] pt-3.5 md:pt-[18px] border-t border-dashed border-[var(--line)] grid grid-cols-2 lg:grid-cols-4 gap-2 md:gap-3">
+                        <div id={timelineId} className="mt-3.5 md:mt-[18px] pt-3.5 md:pt-[18px] border-t border-dashed border-[var(--line)] grid grid-cols-2 lg:grid-cols-4 gap-2 md:gap-3">
                           {order.timeline.map((step) => (
                             <div
                               key={step.title}
@@ -309,6 +361,8 @@ export function AccountPage() {
                     </label>
                     <input
                       type="text"
+                      required
+                      maxLength={80}
                       value={formState.fullName}
                       onChange={(e) =>
                         setFormState((s) => ({ ...s, fullName: e.target.value }))
@@ -323,6 +377,8 @@ export function AccountPage() {
                     </label>
                     <input
                       type="text"
+                      required
+                      maxLength={40}
                       value={formState.gamerTag}
                       onChange={(e) =>
                         setFormState((s) => ({ ...s, gamerTag: e.target.value }))
@@ -339,6 +395,7 @@ export function AccountPage() {
                     </label>
                     <input
                       type="email"
+                      maxLength={254}
                       value={formState.email}
                       onChange={(e) =>
                         setFormState((s) => ({ ...s, email: e.target.value }))
@@ -352,7 +409,8 @@ export function AccountPage() {
                       شماره موبایل
                     </label>
                     <input
-                      type="text"
+                      type="tel"
+                      maxLength={24}
                       value={formState.phone}
                       onChange={(e) =>
                         setFormState((s) => ({ ...s, phone: e.target.value }))
@@ -368,6 +426,7 @@ export function AccountPage() {
                   </label>
                   <input
                     type="text"
+                    maxLength={50}
                     value={formState.discordId}
                     onChange={(e) =>
                       setFormState((s) => ({ ...s, discordId: e.target.value }))
@@ -383,8 +442,14 @@ export function AccountPage() {
                   ذخیره تغییرات
                 </button>
 
+                {profileError && (
+                  <div role="alert" className="mt-3 md:mt-3.5 px-3 md:px-4 py-2.5 md:py-3 rounded-[10px] bg-red-50 text-red-700 text-[12.5px] md:text-[13.5px] font-semibold">
+                    {profileError}
+                  </div>
+                )}
+
                 {profileSaved && (
-                  <div className="mt-3 md:mt-3.5 px-3 md:px-4 py-2.5 md:py-3 rounded-[10px] bg-[#2f63ff]/8 text-[var(--cobalt-dark)] text-[12.5px] md:text-[13.5px] font-semibold text-center md:text-right">
+                  <div role="status" className="mt-3 md:mt-3.5 px-3 md:px-4 py-2.5 md:py-3 rounded-[10px] bg-[#2f63ff]/8 text-[var(--cobalt-dark)] text-[12.5px] md:text-[13.5px] font-semibold text-center md:text-right">
                     اطلاعات حساب کاربری با موفقیت به‌روزرسانی شد.
                   </div>
                 )}
@@ -402,11 +467,17 @@ export function AccountPage() {
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-[18px]">
+                {addresses.length === 0 && (
+                  <p className="rounded-xl border border-dashed border-[var(--border)] p-6 text-center text-sm text-[var(--muted2)]">
+                    هنوز نشانی‌ای برای ارسال ذخیره نشده است.
+                  </p>
+                )}
                 {addresses.map((addr) => (
                   <button
                     key={addr.id}
                     type="button"
                     onClick={() => setDefaultAddress(addr.id)}
+                    aria-pressed={addr.isDefault}
                     className={`text-right bg-white rounded-[14px] p-4 md:p-5 border cursor-pointer transition-all ${
                       addr.isDefault
                         ? 'border-[var(--cobalt)] shadow-[0_0_0_1px_var(--cobalt)]'
@@ -444,6 +515,11 @@ export function AccountPage() {
               </div>
 
               <div className="flex flex-col gap-3.5 md:gap-[18px]">
+                {tournaments.length === 0 && (
+                  <p className="rounded-xl border border-dashed border-[var(--border)] p-6 text-center text-sm text-[var(--muted2)]">
+                    هنوز در هیچ تورنمنتی ثبت‌نام نکرده‌اید.
+                  </p>
+                )}
                 {tournaments.map((t) => (
                   <article
                     key={t.id}
@@ -461,7 +537,11 @@ export function AccountPage() {
                           {t.startDate}
                         </span>
                       </div>
-                      <span className="px-2.5 md:px-3 py-1 md:py-[5px] rounded-full text-[11px] md:text-xs font-bold bg-[#2f63ff]/10 text-[var(--cobalt-dark)]">
+                      <span className={`px-2.5 md:px-3 py-1 md:py-[5px] rounded-full text-[11px] md:text-xs font-bold ${
+                        t.statusLabel.includes('پیش‌نویس محلی')
+                          ? 'bg-amber-50 text-amber-800'
+                          : 'bg-[#2f63ff]/10 text-[var(--cobalt-dark)]'
+                      }`}>
                         {t.statusLabel}
                       </span>
                     </div>

@@ -150,6 +150,7 @@ export function AccountPage() {
           <button
             type="button"
             onClick={() => setActiveTab('orders')}
+            aria-pressed={activeTab === 'orders'}
             className={`flex-none lg:w-full inline-flex lg:flex items-center justify-between gap-2 px-3.5 py-[9px] md:px-4 md:py-[13px] rounded-[10px] md:rounded-[11px] border-0 text-[13px] md:text-sm font-semibold cursor-pointer text-right transition-colors whitespace-nowrap ${
               activeTab === 'orders'
                 ? 'bg-[var(--ink)] text-white'
@@ -165,6 +166,7 @@ export function AccountPage() {
           <button
             type="button"
             onClick={() => setActiveTab('profile')}
+            aria-pressed={activeTab === 'profile'}
             className={`flex-none lg:w-full inline-flex lg:flex items-center justify-between px-3.5 py-[9px] md:px-4 md:py-[13px] rounded-[10px] md:rounded-[11px] border-0 text-[13px] md:text-sm font-semibold cursor-pointer text-right transition-colors whitespace-nowrap ${
               activeTab === 'profile'
                 ? 'bg-[var(--ink)] text-white'
@@ -177,6 +179,7 @@ export function AccountPage() {
           <button
             type="button"
             onClick={() => setActiveTab('addresses')}
+            aria-pressed={activeTab === 'addresses'}
             className={`flex-none lg:w-full inline-flex lg:flex items-center justify-between px-3.5 py-[9px] md:px-4 md:py-[13px] rounded-[10px] md:rounded-[11px] border-0 text-[13px] md:text-sm font-semibold cursor-pointer text-right transition-colors whitespace-nowrap ${
               activeTab === 'addresses'
                 ? 'bg-[var(--ink)] text-white'
@@ -189,6 +192,7 @@ export function AccountPage() {
           <button
             type="button"
             onClick={() => setActiveTab('tournaments')}
+            aria-pressed={activeTab === 'tournaments'}
             className={`flex-none lg:w-full inline-flex lg:flex items-center justify-between px-3.5 py-[9px] md:px-4 md:py-[13px] rounded-[10px] md:rounded-[11px] border-0 text-[13px] md:text-sm font-semibold cursor-pointer text-right transition-colors whitespace-nowrap ${
               activeTab === 'tournaments'
                 ? 'bg-[var(--ink)] text-white'
@@ -387,6 +391,7 @@ export function AccountPage() {
                     </label>
                     <input
                       type="email"
+                      maxLength={254}
                       value={formState.email}
                       onChange={(e) =>
                         setFormState((s) => ({ ...s, email: e.target.value }))

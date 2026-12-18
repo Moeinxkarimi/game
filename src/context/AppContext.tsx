@@ -91,6 +91,11 @@ function isTournamentItem(value: unknown): value is TournamentItem {
     hasStringFields(value, ['id', 'code', 'startDate', 'statusLabel', 'title', 'meta', 'prize']);
 }
 
+function isUserProfile(value: unknown): value is UserProfile {
+  return isRecord(value) &&
+    hasStringFields(value, ['fullName', 'gamerTag', 'email', 'phone', 'discordId']);
+}
+
 function readPersisted(): PersistedState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -115,10 +120,7 @@ function readPersisted(): PersistedState {
       }
     }
 
-    const profile = isRecord(parsed.profile) &&
-      hasStringFields(parsed.profile, ['fullName', 'gamerTag', 'email', 'phone', 'discordId'])
-      ? parsed.profile as UserProfile
-      : undefined;
+    const profile = isUserProfile(parsed.profile) ? parsed.profile : undefined;
 
     return {
       cart,

@@ -3,7 +3,7 @@ import { SafeImage } from '../components/SafeImage';
 import { useApp } from '../context/AppContext';
 
 type AccountTab = 'orders' | 'profile' | 'addresses' | 'tournaments';
-type OrderFilter = 'all' | 'shipping' | 'done';
+type OrderFilter = 'all' | 'shipping' | 'done' | 'draft';
 
 export function AccountPage() {
   const {
@@ -213,6 +213,7 @@ export function AccountPage() {
                       { key: 'all', label: 'همه' },
                       { key: 'shipping', label: 'در حال ارسال' },
                       { key: 'done', label: 'تحویل‌شده' },
+                      { key: 'draft', label: 'پیش‌نویس آزمایشی' },
                     ] as const
                   ).map((f) => {
                     const active = orderFilter === f.key;
@@ -264,7 +265,9 @@ export function AccountPage() {
                           className={`px-2.5 md:px-3 py-1 md:py-[5px] rounded-full text-[11px] md:text-xs font-bold ${
                             order.status === 'shipping'
                               ? 'bg-[#2f63ff]/10 text-[var(--cobalt-dark)]'
-                              : 'bg-[#0f9d58]/12 text-[#0a733f]'
+                              : order.status === 'done'
+                                ? 'bg-[#0f9d58]/12 text-[#0a733f]'
+                                : 'bg-amber-50 text-amber-800'
                           }`}
                         >
                           {order.statusLabel}

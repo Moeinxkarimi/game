@@ -23,6 +23,7 @@ export function HomePage() {
   const [submissionNotice, setSubmissionNotice] = useState('');
   const [preparedRequest, setPreparedRequest] = useState('');
   const [isPreparingRequest, setIsPreparingRequest] = useState(false);
+  const [registeredTournamentRequest, setRegisteredTournamentRequest] = useState('');
 
   const handleContactSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -40,13 +41,16 @@ export function HomePage() {
 
     setPreparedRequest(requestText);
     if (selectedTopic === 'ثبت‌نام تورنمنت') {
-      registerTournamentFromContact({
-        topic: selectedTopic,
-        name: name.trim(),
-        contact: contact.trim(),
-        game,
-        notes: message.trim(),
-      });
+      if (registeredTournamentRequest !== requestText) {
+        registerTournamentFromContact({
+          topic: selectedTopic,
+          name: name.trim(),
+          contact: contact.trim(),
+          game,
+          notes: message.trim(),
+        });
+        setRegisteredTournamentRequest(requestText);
+      }
       setSubmitted(true);
     } else {
       setSubmitted(false);

@@ -10,7 +10,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export default defineConfig(() => {
   return {
     // GitHub Pages serves this project from /game/, not the domain root.
-    base: process.env.GITHUB_ACTIONS === 'true' ? '/game/' : '/',
+    base: '/game/',
     plugins: [
       react(),
       tailwindcss(),

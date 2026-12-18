@@ -341,8 +341,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const item: TournamentItem = {
       id: `req-${Date.now()}`,
       code: `${data.game.toUpperCase()} // OPEN`,
-      startDate: 'ثبت‌شده امروز',
-      statusLabel: 'در انتظار تایید ادمین',
+      startDate: `درخواست: ${new Intl.DateTimeFormat('fa-IR-u-ca-persian', { dateStyle: 'medium' }).format(new Date())}`,
+      statusLabel: 'پیش‌نویس محلی · ارسال‌نشده',
       title: `ثبت‌نام ${data.game} — ${data.name}`,
       meta: `ارتباط: ${data.contact}${data.notes ? ` · ${data.notes}` : ''}`,
       prize: 'جایزه فصل جدید',

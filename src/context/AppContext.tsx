@@ -55,10 +55,85 @@ interface PersistedState {
   clubPoints?: number;
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function hasStringFields(
+  value: Record<string, unknown>,
+  fields: string[],
+): boolean {
+  return fields.every((field) => typeof value[field] === 'string');
+}
+
+function isOrderItem(value: unknown): value is OrderItem {
+  if (!isRecord(value) || !hasStringFields(value, [
+    'id', 'date', 'statusLabel', 'productTitle', 'productMeta', 'productImg', 'actionLabel',
+  ])) return false;
+  if (value.status !== 'shipping' && value.status !== 'done') return false;
+  if (typeof value.price !== 'number' || !Number.isFinite(value.price) || value.price < 0) return false;
+  if (value.defaultOpen !== undefined && typeof value.defaultOpen !== 'boolean') return false;
+  return Array.isArray(value.timeline) && value.timeline.every((step) =>
+    isRecord(step) &&
+    hasStringFields(step, ['title', 'time']) &&
+    typeof step.done === 'boolean'
+  );
+}
+
+function isAddressItem(value: unknown): value is AddressItem {
+  return isRecord(value) &&
+    hasStringFields(value, ['id', 'title', 'details', 'postalAndPhone']) &&
+    typeof value.isDefault === 'boolean';
+}
+
+function isTournamentItem(value: unknown): value is TournamentItem {
+  return isRecord(value) &&
+    hasStringFields(value, ['id', 'code', 'startDate', 'statusLabel', 'title', 'meta', 'prize']);
+}
+
 function readPersisted(): PersistedState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? (JSON.parse(raw) as PersistedState) : {};
+    if (!raw) return {};
+
+    const parsed: unknown = JSON.parse(raw);
+    if (!isRecord(parsed)) return {};
+
+    const validProductIds = new Set(PRODUCTS.map((product) => product.id));
+    const cart: Record<string, number> = {};
+    if (isRecord(parsed.cart)) {
+      for (const [id, quantity] of Object.entries(parsed.cart)) {
+        if (
+          validProductIds.has(id) &&
+          typeof quantity === 'number' &&
+          Number.isSafeInteger(quantity) &&
+          quantity > 0 &&
+          quantity <= 99
+        ) {
+          cart[id] = quantity;
+        }
+      }
+    }
+
+    const profile = isRecord(parsed.profile) &&
+      hasStringFields(parsed.profile, ['fullName', 'gamerTag', 'email', 'phone', 'discordId'])
+      ? parsed.profile as UserProfile
+      : undefined;
+
+    return {
+      cart,
+      orders: Array.isArray(parsed.orders) ? parsed.orders.filter(isOrderItem) : undefined,
+      profile,
+      addresses: Array.isArray(parsed.addresses) ? parsed.addresses.filter(isAddressItem) : undefined,
+      tournaments: Array.isArray(parsed.tournaments)
+        ? parsed.tournaments.filter(isTournamentItem)
+        : undefined,
+      clubPoints: typeof parsed.clubPoints === 'number' &&
+        Number.isFinite(parsed.clubPoints) &&
+        parsed.clubPoints >= 0
+        ? parsed.clubPoints
+        : undefined,
+    };
   } catch {
     return {};
   }

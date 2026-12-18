@@ -301,8 +301,9 @@ export function AdsPage() {
                     value={linksCount}
                     onChange={(e) => setLinksCount(e.target.value)}
                     onBlur={() => {
-                      const parsed = Number.parseInt(linksCount, 10);
-                      setLinksCount(String(Math.max(0, Math.min(20, Number.isFinite(parsed) ? parsed : 0))));
+                      const parsed = Number(linksCount);
+                      const normalized = Number.isFinite(parsed) ? Math.trunc(parsed) : 0;
+                      setLinksCount(String(Math.max(0, Math.min(20, normalized))));
                     }}
                     className="w-full bg-white border border-[#d4d8e4] rounded-[10px] px-3 md:px-3.5 py-2.5 md:py-[11px] text-[13.5px] md:text-sm text-[var(--ink)] outline-none focus:border-[var(--cobalt)] focus:ring-3 focus:ring-[#2f63ff]/12 tabular-nums"
                   />

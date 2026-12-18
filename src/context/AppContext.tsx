@@ -300,10 +300,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       actionLabel: 'مشاهده جزئیات',
       defaultOpen: true,
       timeline: [
-        { title: 'ثبت سفارش آزمایشی', time: orderTime, done: true },
-        { title: 'تایید و کنترل کیفی', time: 'در صف بررسی', done: false },
-        { title: 'تحویل به پیک معین', time: 'به‌زودی', done: false },
-        { title: 'تحویل به مشتری', time: 'در انتظار ارسال', done: false },
+        { title: 'ساخت پیش‌نویس آزمایشی', time: orderTime, done: true },
+        { title: 'پرداخت آنلاین', time: 'در این نسخه فعال نیست', done: false },
+        { title: 'ثبت سفارش واقعی', time: 'نیازمند اتصال بک‌اند و درگاه پرداخت', done: false },
       ],
     };
 

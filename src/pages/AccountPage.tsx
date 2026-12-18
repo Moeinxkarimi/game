@@ -141,6 +141,10 @@ export function AccountPage() {
         </div>
       </section>
 
+      <p role="note" className="mb-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs md:text-sm leading-6 text-amber-900">
+        اطلاعات اولیه این پنل نمونه نمایشی است؛ تغییرات حساب و پیش‌نویس‌ها فقط در مرورگر ذخیره می‌شوند و هنوز به حساب کاربری یا سامانه سفارش واقعی متصل نیستند.
+      </p>
+
       {/* DASHBOARD GRID */}
       <div className="grid grid-cols-1 lg:grid-cols-[270px_1fr] gap-5 md:gap-8 items-start">
         <aside

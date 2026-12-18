@@ -28,6 +28,13 @@ export function AccountPage() {
 
   const [formState, setFormState] = useState(profile);
   const [profileSaved, setProfileSaved] = useState(false);
+  const [profileError, setProfileError] = useState('');
+
+  useEffect(() => {
+    if (!profileSaved) return;
+    const timeoutId = window.setTimeout(() => setProfileSaved(false), 3500);
+    return () => window.clearTimeout(timeoutId);
+  }, [profileSaved]);
 
   useEffect(() => {
     setFormState(profile);
@@ -44,9 +51,23 @@ export function AccountPage() {
 
   const handleProfileSave = (e: React.FormEvent) => {
     e.preventDefault();
-    updateProfile(formState);
+    const nextProfile = {
+      ...formState,
+      fullName: formState.fullName.trim(),
+      gamerTag: formState.gamerTag.trim(),
+      email: formState.email.trim(),
+      phone: formState.phone.trim(),
+      discordId: formState.discordId.trim(),
+    };
+    if (!nextProfile.fullName || !nextProfile.gamerTag) {
+      setProfileError('نام و گیمرتگ نمی‌توانند خالی باشند.');
+      setProfileSaved(false);
+      return;
+    }
+    updateProfile(nextProfile);
+    setFormState(nextProfile);
+    setProfileError('');
     setProfileSaved(true);
-    window.setTimeout(() => setProfileSaved(false), 3500);
   };
 
   const avatarInitial = profile.fullName.trim().charAt(0) || 'م';
@@ -99,7 +120,7 @@ export function AccountPage() {
 
           <div className="bg-white/6 border border-white/12 rounded-xl md:rounded-[14px] py-2.5 px-2 md:py-3.5 md:px-5 text-center md:text-right md:min-w-[140px]">
             <div className="font-disp text-[22px] md:text-[28px] leading-[1.1] text-white tabular-nums">
-              {(tournaments.length + 1).toLocaleString('fa-IR')}
+              {tournaments.length.toLocaleString('fa-IR')}
             </div>
             <div className="text-[11px] md:text-xs text-white/68 mt-[3px] md:mt-1">
               تورنمنت فعال
@@ -202,6 +223,11 @@ export function AccountPage() {
               </div>
 
               <div className="flex flex-col gap-3.5 md:gap-[18px]">
+                {filteredOrders.length === 0 && (
+                  <p className="rounded-xl border border-dashed border-[var(--border)] p-6 text-center text-sm text-[var(--muted2)]">
+                    سفارشی در این دسته وجود ندارد.
+                  </p>
+                )}
                 {filteredOrders.map((order) => {
                   const isOpen = Boolean(openTimelines[order.id]);
                   return (
@@ -309,6 +335,8 @@ export function AccountPage() {
                     </label>
                     <input
                       type="text"
+                      required
+                      maxLength={80}
                       value={formState.fullName}
                       onChange={(e) =>
                         setFormState((s) => ({ ...s, fullName: e.target.value }))
@@ -323,6 +351,8 @@ export function AccountPage() {
                     </label>
                     <input
                       type="text"
+                      required
+                      maxLength={40}
                       value={formState.gamerTag}
                       onChange={(e) =>
                         setFormState((s) => ({ ...s, gamerTag: e.target.value }))
@@ -352,7 +382,8 @@ export function AccountPage() {
                       شماره موبایل
                     </label>
                     <input
-                      type="text"
+                      type="tel"
+                      maxLength={24}
                       value={formState.phone}
                       onChange={(e) =>
                         setFormState((s) => ({ ...s, phone: e.target.value }))
@@ -368,6 +399,7 @@ export function AccountPage() {
                   </label>
                   <input
                     type="text"
+                    maxLength={50}
                     value={formState.discordId}
                     onChange={(e) =>
                       setFormState((s) => ({ ...s, discordId: e.target.value }))
@@ -383,8 +415,14 @@ export function AccountPage() {
                   ذخیره تغییرات
                 </button>
 
+                {profileError && (
+                  <div role="alert" className="mt-3 md:mt-3.5 px-3 md:px-4 py-2.5 md:py-3 rounded-[10px] bg-red-50 text-red-700 text-[12.5px] md:text-[13.5px] font-semibold">
+                    {profileError}
+                  </div>
+                )}
+
                 {profileSaved && (
-                  <div className="mt-3 md:mt-3.5 px-3 md:px-4 py-2.5 md:py-3 rounded-[10px] bg-[#2f63ff]/8 text-[var(--cobalt-dark)] text-[12.5px] md:text-[13.5px] font-semibold text-center md:text-right">
+                  <div role="status" className="mt-3 md:mt-3.5 px-3 md:px-4 py-2.5 md:py-3 rounded-[10px] bg-[#2f63ff]/8 text-[var(--cobalt-dark)] text-[12.5px] md:text-[13.5px] font-semibold text-center md:text-right">
                     اطلاعات حساب کاربری با موفقیت به‌روزرسانی شد.
                   </div>
                 )}
@@ -444,6 +482,11 @@ export function AccountPage() {
               </div>
 
               <div className="flex flex-col gap-3.5 md:gap-[18px]">
+                {tournaments.length === 0 && (
+                  <p className="rounded-xl border border-dashed border-[var(--border)] p-6 text-center text-sm text-[var(--muted2)]">
+                    هنوز در هیچ تورنمنتی ثبت‌نام نکرده‌اید.
+                  </p>
+                )}
                 {tournaments.map((t) => (
                   <article
                     key={t.id}

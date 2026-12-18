@@ -3,6 +3,7 @@ import { Globe3D } from '../components/Globe3D';
 import { SafeImage } from '../components/SafeImage';
 import { useApp } from '../context/AppContext';
 import { HOME_STATS, IMAGES } from '../data/moeinData';
+import { copyTextToClipboard } from '../utils/clipboard';
 
 const TOPICS = [
   'ثبت‌نام تورنمنت',
@@ -20,27 +21,41 @@ export function HomePage() {
   const [message, setMessage] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [submissionNotice, setSubmissionNotice] = useState('');
+  const [preparedRequest, setPreparedRequest] = useState('');
 
-  const handleContactSubmit = (e: React.FormEvent) => {
+  const handleContactSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !contact.trim()) return;
-    if (selectedTopic !== 'ثبت‌نام تورنمنت') {
+
+    const requestText = [
+      'سلام، برای دریافت خدمات Moein Gaming درخواست دارم:',
+      `موضوع: ${selectedTopic}`,
+      `نام/گیمرتگ: ${name.trim()}`,
+      `راه ارتباطی: ${contact.trim()}`,
+      `بازی اصلی: ${game}`,
+      `توضیحات: ${message.trim() || 'ندارد'}`,
+    ].join('\\n');
+
+    setPreparedRequest(requestText);
+    if (selectedTopic === 'ثبت‌نام تورنمنت') {
+      registerTournamentFromContact({
+        topic: selectedTopic,
+        name: name.trim(),
+        contact: contact.trim(),
+        game,
+        notes: message.trim(),
+      });
+      setSubmitted(true);
+    } else {
       setSubmitted(false);
-      setSubmissionNotice('ثبت آنلاین فعلاً فقط برای ثبت‌نام تورنمنت فعال است. برای سایر درخواست‌ها از راه‌های ارتباطی بالا استفاده کنید.');
-      return;
     }
-    setSubmissionNotice('');
-    registerTournamentFromContact({
-      topic: selectedTopic,
-      name: name.trim(),
-      contact: contact.trim(),
-      game,
-      notes: message.trim(),
-    });
-    setSubmitted(true);
-    setName('');
-    setContact('');
-    setMessage('');
+
+    const copied = await copyTextToClipboard(requestText);
+    setSubmissionNotice(
+      copied
+        ? 'متن درخواست کپی شد. برای ارسال واقعی و دریافت تایید، آن را برای ادمین روبیکا بفرستید.'
+        : 'کپی خودکار انجام نشد؛ متن آماده را از کادر زیر انتخاب و کپی کنید، سپس برای ادمین روبیکا بفرستید.',
+    );
   };
 
   return (
@@ -459,7 +474,7 @@ export function HomePage() {
                 type="submit"
                 className="w-full md:w-auto inline-flex items-center justify-center h-[42px] px-[22px] rounded-full border-[1.5px] border-[var(--cobalt)] bg-[var(--cobalt)] text-white text-[13px] md:text-[13.5px] font-semibold cursor-pointer transition-colors hover:bg-[var(--cobalt-dark)] hover:border-[var(--cobalt-dark)] whitespace-nowrap"
               >
-                ارسال درخواست
+                آماده‌سازی و کپی درخواست
               </button>
               <span className="text-[11.5px] md:text-xs text-[var(--muted2)] text-center md:text-left">
                 پاسخگویی در کمتر از ۲۴ ساعت
@@ -467,14 +482,23 @@ export function HomePage() {
             </div>
 
             {submitted && (
-              <div className="mt-3 md:mt-4 px-3.5 md:px-[18px] py-3 md:py-3.5 rounded-[10px] bg-[#2f63ff]/8 border border-[#2f63ff]/30 text-[var(--cobalt-dark)] text-[13px] md:text-sm font-semibold">
-                درخواست شما با موفقیت ثبت شد! تیم پشتیبانی معین به‌زودی با شما در ارتباط خواهد بود.
+              <div role="status" className="mt-3 md:mt-4 px-3.5 md:px-[18px] py-3 md:py-3.5 rounded-[10px] bg-[#2f63ff]/8 border border-[#2f63ff]/30 text-[var(--cobalt-dark)] text-[13px] md:text-sm font-semibold">
+                پیش‌نویس ثبت‌نام فقط در همین مرورگر ذخیره شد؛ ثبت‌نام نهایی نیست و باید درخواست را برای ادمین ارسال و تایید کنید.
               </div>
             )}
             {submissionNotice && (
               <div role="status" className="mt-3 md:mt-4 px-3.5 md:px-[18px] py-3 md:py-3.5 rounded-[10px] bg-amber-50 border border-amber-200 text-amber-900 text-[13px] md:text-sm font-semibold">
                 {submissionNotice}
               </div>
+            )}
+            {preparedRequest && (
+              <textarea
+                readOnly
+                aria-label="متن آماده درخواست"
+                value={preparedRequest}
+                onFocus={(event) => event.currentTarget.select()}
+                className="mt-3 w-full min-h-[130px] rounded-[10px] border border-[var(--border)] bg-white p-3 text-xs leading-6 text-[var(--ink)]"
+              />
             )}
           </form>
         </div>

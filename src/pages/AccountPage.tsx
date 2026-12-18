@@ -40,6 +40,18 @@ export function AccountPage() {
     setFormState(profile);
   }, [profile]);
 
+  useEffect(() => {
+    setOpenTimelines((previous) => {
+      const next = { ...previous };
+      orders.forEach((order) => {
+        if (order.defaultOpen && next[order.id] === undefined) {
+          next[order.id] = true;
+        }
+      });
+      return next;
+    });
+  }, [orders]);
+
   const filteredOrders = useMemo(() => {
     if (orderFilter === 'all') return orders;
     return orders.filter((o) => o.status === orderFilter);
@@ -440,6 +452,11 @@ export function AccountPage() {
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-[18px]">
+                {addresses.length === 0 && (
+                  <p className="rounded-xl border border-dashed border-[var(--border)] p-6 text-center text-sm text-[var(--muted2)]">
+                    هنوز نشانی‌ای برای ارسال ذخیره نشده است.
+                  </p>
+                )}
                 {addresses.map((addr) => (
                   <button
                     key={addr.id}

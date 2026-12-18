@@ -164,6 +164,9 @@ export function HomePage() {
             </div>
           </div>
 
+          <div className="mb-2 text-[11px] md:text-xs text-[var(--muted2)]">
+            آمار نمونه برای پیش‌نمایش طراحی سایت
+          </div>
           <ul className="list-none border-t border-[var(--line)]">
             {HOME_STATS.map((stat) => (
               <li

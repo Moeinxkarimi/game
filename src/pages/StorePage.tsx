@@ -114,7 +114,8 @@ export function StorePage() {
               <button
                 type="button"
                 onClick={() => addToCart('pro-kit')}
-                className="inline-flex items-center justify-center h-[38px] md:h-10 px-[18px] md:px-5 rounded-full border-[1.5px] border-[var(--cobalt)] bg-[var(--cobalt)] text-white text-[12.5px] md:text-[13px] font-semibold cursor-pointer transition-colors hover:bg-[var(--cobalt-dark)] hover:border-[var(--cobalt-dark)] whitespace-nowrap"
+                disabled={cart['pro-kit'] >= 99}
+                className="inline-flex disabled:opacity-50 disabled:cursor-not-allowed items-center justify-center h-[38px] md:h-10 px-[18px] md:px-5 rounded-full border-[1.5px] border-[var(--cobalt)] bg-[var(--cobalt)] text-white text-[12.5px] md:text-[13px] font-semibold cursor-pointer transition-colors hover:bg-[var(--cobalt-dark)] hover:border-[var(--cobalt-dark)] whitespace-nowrap"
               >
                 {isBundleAdded ? 'در سبد خرید ✓' : 'افزودن پکیج به سبد'}
               </button>
@@ -220,7 +221,9 @@ export function StorePage() {
                       <button
                         type="button"
                         onClick={() => addToCart(p.id)}
-                        className={`h-9 md:h-[38px] px-3.5 md:px-4 rounded-full border-[1.5px] border-[var(--cobalt)] text-xs md:text-[12.5px] font-bold cursor-pointer transition-colors whitespace-nowrap ${
+                        disabled={cart[p.id] >= 99}
+                        aria-label={cart[p.id] >= 99 ? 'حداکثر تعداد در سبد خرید' : `افزودن ${p.title} به سبد خرید`}
+                        className={`h-9 disabled:opacity-50 disabled:cursor-not-allowed md:h-[38px] px-3.5 md:px-4 rounded-full border-[1.5px] border-[var(--cobalt)] text-xs md:text-[12.5px] font-bold cursor-pointer transition-colors whitespace-nowrap ${
                           inCart
                             ? 'bg-[var(--cobalt)] text-white'
                             : 'bg-transparent text-[var(--cobalt)] hover:bg-[var(--cobalt)] hover:text-white'

@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import {
   INITIAL_ADDRESSES,
   INITIAL_ORDERS,
@@ -164,6 +164,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const [cart, setCart] = useState<Record<string, number>>(initial.cart ?? {});
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const openCart = useCallback(() => setIsCartOpen(true), []);
+  const closeCart = useCallback(() => setIsCartOpen(false), []);
   const [orders, setOrders] = useState<OrderItem[]>(initial.orders ?? INITIAL_ORDERS);
   const [profile, setProfile] = useState<UserProfile>(initial.profile ?? INITIAL_PROFILE);
   const [addresses, setAddresses] = useState<AddressItem[]>(
@@ -289,12 +291,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       id: orderNumber,
       date: orderDate,
       status: 'shipping',
-      statusLabel: 'ثبت‌شده · در انتظار ارسال',
+      statusLabel: 'پیش‌نویس محلی · پرداخت‌نشده',
       productTitle: summaryTitle,
       productMeta: `تعداد کل: ${totalItems.toLocaleString('fa-IR')} عدد · گارانتی ۱۸ ماهه معین`,
       productImg: firstProduct.img,
       price: cartTotal,
-      actionLabel: 'پیگیری مرسوله',
+      actionLabel: 'مشاهده جزئیات',
       defaultOpen: true,
       timeline: [
         { title: 'ثبت سفارش آزمایشی', time: orderTime, done: true },
@@ -359,8 +361,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         cartCount,
         cartTotal,
         isCartOpen,
-        openCart: () => setIsCartOpen(true),
-        closeCart: () => setIsCartOpen(false),
+        openCart,
+        closeCart,
         addToCart,
         updateCartQty,
         checkoutCart,

@@ -242,6 +242,7 @@ export function AccountPage() {
                 )}
                 {filteredOrders.map((order) => {
                   const isOpen = Boolean(openTimelines[order.id]);
+                  const timelineId = `timeline-${order.id.replace(/[^a-zA-Z0-9_-]/g, '')}`;
                   return (
                     <article
                       key={order.id}
@@ -294,6 +295,8 @@ export function AccountPage() {
                           <button
                             type="button"
                             onClick={() => toggleTimeline(order.id)}
+                            aria-expanded={isOpen}
+                            aria-controls={timelineId}
                             className="h-[34px] md:h-9 px-3.5 md:px-4 rounded-full border-[1.5px] border-[var(--border)] bg-white text-[var(--ink)] text-xs md:text-[12.5px] font-semibold cursor-pointer transition-colors hover:border-[var(--cobalt)] hover:text-[var(--cobalt)] whitespace-nowrap"
                           >
                             {order.actionLabel}
@@ -302,7 +305,7 @@ export function AccountPage() {
                       </div>
 
                       {isOpen && (
-                        <div className="mt-3.5 md:mt-[18px] pt-3.5 md:pt-[18px] border-t border-dashed border-[var(--line)] grid grid-cols-2 lg:grid-cols-4 gap-2 md:gap-3">
+                        <div id={timelineId} className="mt-3.5 md:mt-[18px] pt-3.5 md:pt-[18px] border-t border-dashed border-[var(--line)] grid grid-cols-2 lg:grid-cols-4 gap-2 md:gap-3">
                           {order.timeline.map((step) => (
                             <div
                               key={step.title}
@@ -462,6 +465,7 @@ export function AccountPage() {
                     key={addr.id}
                     type="button"
                     onClick={() => setDefaultAddress(addr.id)}
+                    aria-pressed={addr.isDefault}
                     className={`text-right bg-white rounded-[14px] p-4 md:p-5 border cursor-pointer transition-all ${
                       addr.isDefault
                         ? 'border-[var(--cobalt)] shadow-[0_0_0_1px_var(--cobalt)]'

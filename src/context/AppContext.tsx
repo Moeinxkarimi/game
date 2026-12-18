@@ -335,7 +335,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       meta: `ارتباط: ${contact}${notes ? ` · ${notes}` : ''}`,
       prize: 'جایزه فصل جدید',
     };
-    setTournaments((prev) => [item, ...prev].slice(0, 100));
+    setTournaments((prev) => {
+      const alreadyExists = prev.some(
+        (existing) =>
+          existing.statusLabel === item.statusLabel &&
+          existing.title === item.title &&
+          existing.meta === item.meta,
+      );
+      return alreadyExists ? prev : [item, ...prev].slice(0, 100);
+    });
   };
 
   return (

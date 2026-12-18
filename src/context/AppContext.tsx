@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   INITIAL_ADDRESSES,
   INITIAL_ORDERS,
@@ -110,6 +110,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const openCart = useCallback(() => setIsCartOpen(true), []);
   const closeCart = useCallback(() => setIsCartOpen(false), []);
+  const navigationTimer = useRef<number | null>(null);
   const [orders, setOrders] = useState<OrderItem[]>(initial.orders ?? INITIAL_ORDERS);
   const [profile, setProfile] = useState<UserProfile>(initial.profile ?? INITIAL_PROFILE);
   const [addresses, setAddresses] = useState<AddressItem[]>(
@@ -140,6 +141,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     let scrollFrame = 0;
 
     const syncLocation = () => {
+      if (navigationTimer.current !== null) {
+        window.clearTimeout(navigationTimer.current);
+        navigationTimer.current = null;
+      }
       const { page, sectionId } = resolveLocationHash(window.location.hash);
       setActivePage(page);
       window.cancelAnimationFrame(scrollFrame);
@@ -159,6 +164,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       window.removeEventListener('hashchange', syncLocation);
       window.removeEventListener('popstate', syncLocation);
       window.cancelAnimationFrame(scrollFrame);
+      if (navigationTimer.current !== null) window.clearTimeout(navigationTimer.current);
     };
   }, []);
 
@@ -168,8 +174,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (window.location.hash !== `#${page}`) {
       window.history.pushState(null, '', `#${page}`);
     }
+    if (navigationTimer.current !== null) {
+      window.clearTimeout(navigationTimer.current);
+      navigationTimer.current = null;
+    }
     if (sectionId) {
-      window.setTimeout(() => {
+      navigationTimer.current = window.setTimeout(() => {
+        navigationTimer.current = null;
         const el = document.getElementById(sectionId);
         if (el) {
           el.scrollIntoView({ behavior: 'smooth', block: 'start' });

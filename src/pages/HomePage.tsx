@@ -22,10 +22,12 @@ export function HomePage() {
   const [submitted, setSubmitted] = useState(false);
   const [submissionNotice, setSubmissionNotice] = useState('');
   const [preparedRequest, setPreparedRequest] = useState('');
+  const [isPreparingRequest, setIsPreparingRequest] = useState(false);
 
   const handleContactSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !contact.trim()) return;
+    if (isPreparingRequest || !name.trim() || !contact.trim()) return;
+    setIsPreparingRequest(true);
 
     const requestText = [
       'سلام، برای دریافت خدمات Moein Gaming درخواست دارم:',
@@ -50,12 +52,18 @@ export function HomePage() {
       setSubmitted(false);
     }
 
-    const copied = await copyTextToClipboard(requestText);
-    setSubmissionNotice(
-      copied
-        ? 'متن درخواست کپی شد. برای ارسال واقعی و دریافت تایید، آن را برای ادمین روبیکا بفرستید.'
-        : 'کپی خودکار انجام نشد؛ متن آماده را از کادر زیر انتخاب و کپی کنید، سپس برای ادمین روبیکا بفرستید.',
-    );
+    try {
+      const copied = await copyTextToClipboard(requestText);
+      setSubmissionNotice(
+        copied
+          ? 'متن درخواست کپی شد. برای ارسال واقعی و دریافت تایید، آن را برای ادمین روبیکا بفرستید.'
+          : 'کپی خودکار انجام نشد؛ متن آماده را از کادر زیر انتخاب و کپی کنید، سپس برای ادمین روبیکا بفرستید.',
+      );
+    } catch {
+      setSubmissionNotice('کپی خودکار در این مرورگر در دسترس نیست؛ متن آماده را از کادر زیر انتخاب و کپی کنید.');
+    } finally {
+      setIsPreparingRequest(false);
+    }
   };
 
   return (
@@ -287,7 +295,15 @@ export function HomePage() {
             </article>
 
             <article
+              role="link"
+              tabIndex={0}
               onClick={() => navigate('store')}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault();
+                  navigate('store');
+                }
+              }}
               className="md:col-span-6 lg:col-span-3 bg-white/4 border border-white/12 rounded-[14px] md:rounded-2xl p-[18px] md:p-7 flex flex-col gap-2.5 md:gap-3.5 transition-all duration-200 hover:-translate-y-1 hover:border-[var(--cobalt)] hover:bg-[#2f63ff]/8 cursor-pointer"
             >
               <svg
@@ -472,9 +488,10 @@ export function HomePage() {
             <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5 md:gap-4 mt-2">
               <button
                 type="submit"
-                className="w-full md:w-auto inline-flex items-center justify-center h-[42px] px-[22px] rounded-full border-[1.5px] border-[var(--cobalt)] bg-[var(--cobalt)] text-white text-[13px] md:text-[13.5px] font-semibold cursor-pointer transition-colors hover:bg-[var(--cobalt-dark)] hover:border-[var(--cobalt-dark)] whitespace-nowrap"
+                disabled={isPreparingRequest}
+                className="w-full md:w-auto disabled:opacity-60 disabled:cursor-wait inline-flex items-center justify-center h-[42px] px-[22px] rounded-full border-[1.5px] border-[var(--cobalt)] bg-[var(--cobalt)] text-white text-[13px] md:text-[13.5px] font-semibold cursor-pointer transition-colors hover:bg-[var(--cobalt-dark)] hover:border-[var(--cobalt-dark)] whitespace-nowrap"
               >
-                آماده‌سازی و کپی درخواست
+                {isPreparingRequest ? 'در حال آماده‌سازی…' : 'آماده‌سازی و کپی درخواست'}
               </button>
               <span className="text-[11.5px] md:text-xs text-[var(--muted2)] text-center md:text-left">
                 پاسخگویی در کمتر از ۲۴ ساعت

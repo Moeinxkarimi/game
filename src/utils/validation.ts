@@ -24,6 +24,7 @@ export function isOrderItem(value: unknown): value is OrderItem {
     productImg: 2048,
     actionLabel: 80,
   })) return false;
+  if (!(value.id as string).trim() || !(value.productTitle as string).trim()) return false;
 
   if (value.status !== 'shipping' && value.status !== 'done' && value.status !== 'draft') return false;
   if (typeof value.price !== 'number' || !Number.isFinite(value.price) || value.price < 0 || value.price > 1_000_000_000_000) return false;

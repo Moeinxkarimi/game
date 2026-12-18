@@ -122,6 +122,22 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [clubPoints, setClubPoints] = useState<number>(initial.clubPoints ?? 2400);
 
   useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== STORAGE_KEY && event.key !== null) return;
+      const latest = readPersisted();
+      setCart(latest.cart ?? {});
+      setOrders(latest.orders ?? INITIAL_ORDERS);
+      setProfile(latest.profile ?? INITIAL_PROFILE);
+      setAddresses(latest.addresses ?? INITIAL_ADDRESSES);
+      setTournaments(latest.tournaments ?? INITIAL_TOURNAMENTS);
+      setClubPoints(latest.clubPoints ?? 2400);
+    };
+
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
+
+  useEffect(() => {
     try {
       const payload: PersistedState = {
         cart,

@@ -80,11 +80,11 @@ function readPersisted(): PersistedState {
 
     return {
       cart,
-      orders: Array.isArray(parsed.orders) ? parsed.orders.filter(isOrderItem).slice(0, 100) : undefined,
+      orders: Array.isArray(parsed.orders) ? parsed.orders.slice(0, 100).filter(isOrderItem) : undefined,
       profile,
       addresses: normalizeAddresses(parsed.addresses),
       tournaments: Array.isArray(parsed.tournaments)
-        ? parsed.tournaments.filter(isTournamentItem).slice(0, 100)
+        ? parsed.tournaments.slice(0, 100).filter(isTournamentItem)
         : undefined,
       clubPoints: typeof parsed.clubPoints === 'number' &&
         Number.isSafeInteger(parsed.clubPoints) &&

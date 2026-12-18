@@ -11,6 +11,7 @@ export function AdsPage() {
   const [notes, setNotes] = useState('');
   const [copied, setCopied] = useState(false);
   const [copyFailed, setCopyFailed] = useState(false);
+  const [isCopying, setIsCopying] = useState(false);
 
   useEffect(() => {
     if (!copied && !copyFailed) return;
@@ -26,7 +27,10 @@ export function AdsPage() {
     [selectedPlanPrice],
   );
 
-  const numericLinks = Math.max(0, Math.min(20, parseInt(linksCount || '0', 10) || 0));
+  const parsedLinks = Number(linksCount);
+  const numericLinks = Number.isFinite(parsedLinks)
+    ? Math.max(0, Math.min(20, Math.trunc(parsedLinks)))
+    : 0;
   const linksPrice = numericLinks * 20000;
   const totalPrice = activePlan.price + linksPrice;
 
@@ -49,9 +53,20 @@ export function AdsPage() {
   }, [brand, sender, activePlan, numericLinks, linksPrice, publishTime, totalPrice, notes]);
 
   const handleCopy = async () => {
-    const success = await copyTextToClipboard(orderText);
-    setCopied(success);
-    setCopyFailed(!success);
+    if (isCopying) return;
+    setIsCopying(true);
+    setCopied(false);
+    setCopyFailed(false);
+    try {
+      const success = await copyTextToClipboard(orderText);
+      setCopied(success);
+      setCopyFailed(!success);
+    } catch {
+      setCopied(false);
+      setCopyFailed(true);
+    } finally {
+      setIsCopying(false);
+    }
   };
 
   return (
@@ -356,9 +371,10 @@ export function AdsPage() {
                 <button
                   type="button"
                   onClick={handleCopy}
-                  className="flex-1 inline-flex items-center justify-center h-[42px] px-5 rounded-full border-[1.5px] border-[var(--cobalt)] bg-[var(--cobalt)] text-white text-[13px] md:text-[13.5px] font-semibold cursor-pointer transition-colors hover:bg-[var(--cobalt-dark)] hover:border-[var(--cobalt-dark)] whitespace-nowrap"
+                  disabled={isCopying}
+                  className="flex-1 inline-flex disabled:opacity-60 disabled:cursor-wait items-center justify-center h-[42px] px-5 rounded-full border-[1.5px] border-[var(--cobalt)] bg-[var(--cobalt)] text-white text-[13px] md:text-[13.5px] font-semibold cursor-pointer transition-colors hover:bg-[var(--cobalt-dark)] hover:border-[var(--cobalt-dark)] whitespace-nowrap"
                 >
-                  کپی متن سفارش
+                  {isCopying ? 'در حال کپی…' : 'کپی متن سفارش'}
                 </button>
                 <a
                   href="https://rubika.ir/Moeinx_ads"

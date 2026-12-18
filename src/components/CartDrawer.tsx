@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { PRODUCTS } from '../data/moeinData';
 import { SafeImage } from './SafeImage';
@@ -14,10 +14,13 @@ export function CartDrawer() {
     navigate,
   } = useApp();
   const [lastOrderId, setLastOrderId] = useState<string | null>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!isCartOpen) return;
     const previousOverflow = document.body.style.overflow;
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    closeButtonRef.current?.focus();
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') closeCart();
     };
@@ -26,6 +29,7 @@ export function CartDrawer() {
     return () => {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', onKeyDown);
+      if (previouslyFocused?.isConnected) previouslyFocused.focus();
     };
   }, [isCartOpen, closeCart]);
 
@@ -59,6 +63,22 @@ export function CartDrawer() {
         aria-hidden={!isCartOpen}
         inert={!isCartOpen}
         tabIndex={-1}
+        onKeyDown={(event) => {
+          if (event.key !== 'Tab') return;
+          const focusable = event.currentTarget.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+          );
+          const first = focusable[0];
+          const last = focusable[focusable.length - 1];
+          if (!first || !last) return;
+          if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+          }
+        }}
         className={`fixed top-0 left-0 bottom-0 z-90 w-screen max-w-[390px] md:max-w-[420px] bg-white shadow-[12px_0_40px_rgba(0,0,0,0.18)] flex flex-col transition-transform duration-300 ease-out ${
           isCartOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
@@ -70,6 +90,7 @@ export function CartDrawer() {
           <button
             type="button"
             onClick={handleClose}
+            ref={closeButtonRef}
             aria-label="بستن"
             className="w-[34px] h-[34px] rounded-full border border-[var(--border)] bg-white text-lg cursor-pointer grid place-items-center text-[var(--ink)] hover:border-[var(--ink)] transition-colors"
           >

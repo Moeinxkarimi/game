@@ -1,5 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { AD_PLANS } from '../data/moeinData';
+import { copyTextToClipboard } from '../utils/clipboard';
 
 export function AdsPage() {
   const [selectedPlanPrice, setSelectedPlanPrice] = useState<number>(100000);
@@ -9,6 +10,16 @@ export function AdsPage() {
   const [publishTime, setPublishTime] = useState('');
   const [notes, setNotes] = useState('');
   const [copied, setCopied] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
+
+  useEffect(() => {
+    if (!copied && !copyFailed) return;
+    const timeoutId = window.setTimeout(() => {
+      setCopied(false);
+      setCopyFailed(false);
+    }, 3500);
+    return () => window.clearTimeout(timeoutId);
+  }, [copied, copyFailed]);
 
   const activePlan = useMemo(
     () => AD_PLANS.find((p) => p.price === selectedPlanPrice) ?? AD_PLANS[3],
@@ -38,13 +49,9 @@ export function AdsPage() {
   }, [brand, sender, activePlan, numericLinks, linksPrice, publishTime, totalPrice, notes]);
 
   const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(orderText);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 3500);
-    } catch {
-      setCopied(false);
-    }
+    const success = await copyTextToClipboard(orderText);
+    setCopied(success);
+    setCopyFailed(!success);
   };
 
   return (
@@ -350,8 +357,13 @@ export function AdsPage() {
               </div>
 
               {copied && (
-                <div className="text-[12.5px] md:text-[13px] text-[#6ee7b7] font-semibold text-center">
+                <div role="status" className="text-[12.5px] md:text-[13px] text-[#6ee7b7] font-semibold text-center">
                   متن سفارش کپی شد! حالا آن را در روبیکا برای Moeinx_ads بفرستید.
+                </div>
+              )}
+              {copyFailed && (
+                <div role="status" className="text-[12.5px] md:text-[13px] text-[#fbbf24] font-semibold text-center">
+                  کپی خودکار ممکن نشد؛ متن داخل کادر بالا را انتخاب و کپی کنید.
                 </div>
               )}
             </div>

@@ -106,7 +106,7 @@ export function AccountPage() {
               dir="ltr"
               className="font-mono-code text-[11.5px] md:text-[13px] text-white/70 text-right break-words"
             >
-              @{profile.gamerTag} · discord: {profile.discordId} · Tehran, IR
+              @{profile.gamerTag} · discord: {profile.discordId}
             </p>
           </div>
         </div>
@@ -135,7 +135,7 @@ export function AccountPage() {
               {tournaments.length.toLocaleString('fa-IR')}
             </div>
             <div className="text-[11px] md:text-xs text-white/68 mt-[3px] md:mt-1">
-              تورنمنت فعال
+              تورنمنت و درخواست
             </div>
           </div>
         </div>
@@ -528,7 +528,11 @@ export function AccountPage() {
                           {t.startDate}
                         </span>
                       </div>
-                      <span className="px-2.5 md:px-3 py-1 md:py-[5px] rounded-full text-[11px] md:text-xs font-bold bg-[#2f63ff]/10 text-[var(--cobalt-dark)]">
+                      <span className={`px-2.5 md:px-3 py-1 md:py-[5px] rounded-full text-[11px] md:text-xs font-bold ${
+                        t.statusLabel.includes('پیش‌نویس محلی')
+                          ? 'bg-amber-50 text-amber-800'
+                          : 'bg-[#2f63ff]/10 text-[var(--cobalt-dark)]'
+                      }`}>
                         {t.statusLabel}
                       </span>
                     </div>

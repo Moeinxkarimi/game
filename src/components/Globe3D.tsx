@@ -96,7 +96,7 @@ export function Globe3D() {
       '(prefers-reduced-motion: reduce)',
     ).matches;
 
-    let renderFrame = (_now: number) => undefined;
+    let renderFrame: (now: number) => void = () => {};
 
     const sizeGlobe = () => {
       w = stage.clientWidth;
@@ -121,6 +121,7 @@ export function Globe3D() {
       tilt = Math.max(-0.6, Math.min(0.6, tilt + (e.clientY - lastY) * 0.006));
       lastX = e.clientX;
       lastY = e.clientY;
+      if (prefersReducedMotion) renderFrame(performance.now());
     };
 
     const onPointerUp = () => {

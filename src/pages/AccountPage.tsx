@@ -117,7 +117,7 @@ export function AccountPage() {
               {orders.length.toLocaleString('fa-IR')}
             </div>
             <div className="text-[11px] md:text-xs text-white/68 mt-[3px] md:mt-1">
-              سفارش ثبت‌شده
+              سفارش و پیش‌نویس
             </div>
           </div>
 

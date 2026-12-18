@@ -98,6 +98,8 @@ test('profile validation enforces field size limits', () => {
 
 test('order validation accepts local drafts and rejects invalid status, price and timeline', () => {
   assert.equal(isOrderItem(validOrder), true);
+  assert.equal(isOrderItem({ ...validOrder, id: ' ' }), false);
+  assert.equal(isOrderItem({ ...validOrder, productTitle: '' }), false);
   assert.equal(isOrderItem({ ...validOrder, status: 'paid' }), false);
   assert.equal(isOrderItem({ ...validOrder, price: Number.POSITIVE_INFINITY }), false);
   assert.equal(isOrderItem({ ...validOrder, timeline: Array(21).fill({ title: 'step', time: 'now', done: true }) }), false);

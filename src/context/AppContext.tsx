@@ -70,7 +70,7 @@ function isOrderItem(value: unknown): value is OrderItem {
   if (!isRecord(value) || !hasStringFields(value, [
     'id', 'date', 'statusLabel', 'productTitle', 'productMeta', 'productImg', 'actionLabel',
   ])) return false;
-  if (value.status !== 'shipping' && value.status !== 'done') return false;
+  if (value.status !== 'shipping' && value.status !== 'done' && value.status !== 'draft') return false;
   if (typeof value.price !== 'number' || !Number.isFinite(value.price) || value.price < 0) return false;
   if (value.defaultOpen !== undefined && typeof value.defaultOpen !== 'boolean') return false;
   return Array.isArray(value.timeline) && value.timeline.every((step) =>
@@ -291,7 +291,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const newOrder: OrderItem = {
       id: orderNumber,
       date: orderDate,
-      status: 'shipping',
+      status: 'draft',
       statusLabel: 'پیش‌نویس محلی · پرداخت‌نشده',
       productTitle: summaryTitle,
       productMeta: `تعداد کل: ${totalItems.toLocaleString('fa-IR')} عدد · گارانتی ۱۸ ماهه معین`,
@@ -308,7 +308,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     };
 
     setOrders((prev) => [newOrder, ...prev]);
-    setClubPoints((prev) => prev + Math.max(100, Math.round(cartTotal / 100000)));
     setCart({});
     return orderNumber;
   };

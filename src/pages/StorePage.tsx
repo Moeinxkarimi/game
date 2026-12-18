@@ -135,6 +135,7 @@ export function StorePage() {
                   key={cat.key}
                   type="button"
                   onClick={() => setActiveCat(cat.key)}
+                  aria-pressed={active}
                   className={`flex-none border rounded-full px-3.5 md:px-4 py-[7px] md:py-2 text-[12.5px] md:text-[13px] font-semibold cursor-pointer transition-colors whitespace-nowrap ${
                     active
                       ? 'border-[var(--cobalt)] bg-[var(--cobalt)] text-white'
@@ -150,6 +151,7 @@ export function StorePage() {
           <div className="grid grid-cols-[1fr_auto] md:flex items-center gap-2 md:gap-2.5">
             <input
               type="search"
+              aria-label="جستجو در تجهیزات"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="جستجو در تجهیزات..."

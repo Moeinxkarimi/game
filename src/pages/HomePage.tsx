@@ -34,7 +34,7 @@ export function HomePage() {
       `راه ارتباطی: ${contact.trim()}`,
       `بازی اصلی: ${game}`,
       `توضیحات: ${message.trim() || 'ندارد'}`,
-    ].join('\\n');
+    ].join('\n');
 
     setPreparedRequest(requestText);
     if (selectedTopic === 'ثبت‌نام تورنمنت') {

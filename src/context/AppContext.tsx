@@ -124,11 +124,11 @@ function readPersisted(): PersistedState {
 
     return {
       cart,
-      orders: Array.isArray(parsed.orders) ? parsed.orders.filter(isOrderItem) : undefined,
+      orders: Array.isArray(parsed.orders) ? parsed.orders.filter(isOrderItem).slice(0, 100) : undefined,
       profile,
       addresses: Array.isArray(parsed.addresses)
         ? (() => {
-            const valid = parsed.addresses.filter(isAddressItem);
+            const valid = parsed.addresses.filter(isAddressItem).slice(0, 20);
             if (!valid.length) return undefined;
             const defaultIndex = valid.findIndex((address) => address.isDefault);
             return valid.map((address, index) => ({
@@ -138,11 +138,12 @@ function readPersisted(): PersistedState {
           })()
         : undefined,
       tournaments: Array.isArray(parsed.tournaments)
-        ? parsed.tournaments.filter(isTournamentItem)
+        ? parsed.tournaments.filter(isTournamentItem).slice(0, 100)
         : undefined,
       clubPoints: typeof parsed.clubPoints === 'number' &&
-        Number.isFinite(parsed.clubPoints) &&
-        parsed.clubPoints >= 0
+        Number.isSafeInteger(parsed.clubPoints) &&
+        parsed.clubPoints >= 0 &&
+        parsed.clubPoints <= 1_000_000_000
         ? parsed.clubPoints
         : undefined,
     };
@@ -340,13 +341,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     notes: string;
   }) => {
     if (data.topic !== 'ثبت‌نام تورنمنت') return;
+    const name = data.name.trim().slice(0, 80);
+    const contact = data.contact.trim().slice(0, 120);
+    const game = data.game.trim().slice(0, 40);
+    const notes = data.notes.trim().slice(0, 500);
+    if (!name || !contact || !game) return;
+
     const item: TournamentItem = {
-      id: `req-${Date.now()}`,
-      code: `${data.game.toUpperCase()} // OPEN`,
+      id: `req-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      code: `${game.toUpperCase()} // OPEN`,
       startDate: `درخواست: ${new Intl.DateTimeFormat('fa-IR-u-ca-persian', { dateStyle: 'medium' }).format(new Date())}`,
       statusLabel: 'پیش‌نویس محلی · ارسال‌نشده',
-      title: `ثبت‌نام ${data.game} — ${data.name}`,
-      meta: `ارتباط: ${data.contact}${data.notes ? ` · ${data.notes}` : ''}`,
+      title: `ثبت‌نام ${game} — ${name}`,
+      meta: `ارتباط: ${contact}${notes ? ` · ${notes}` : ''}`,
       prize: 'جایزه فصل جدید',
     };
     setTournaments((prev) => [item, ...prev]);

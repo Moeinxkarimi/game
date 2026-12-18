@@ -134,14 +134,15 @@ export function CartDrawer() {
                     >
                       −
                     </button>
-                    <span className="text-sm font-semibold tabular-nums">
+                    <span className="text-sm font-semibold tabular-nums" aria-live="polite">
                       {qty.toLocaleString('fa-IR')}
                     </span>
                     <button
                       type="button"
                       onClick={() => updateCartQty(id, 1)}
                       aria-label="افزایش تعداد"
-                      className="border-0 bg-transparent text-[15px] font-bold cursor-pointer px-1 text-[var(--ink)]"
+                      disabled={qty >= 99}
+                      className="border-0 bg-transparent text-[15px] font-bold cursor-pointer px-1 text-[var(--ink)] disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                       +
                     </button>

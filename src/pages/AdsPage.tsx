@@ -116,7 +116,16 @@ export function AdsPage() {
             return (
               <article
                 key={plan.id}
+                role="button"
+                tabIndex={0}
+                aria-pressed={isSelected}
                 onClick={() => setSelectedPlanPrice(plan.price)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    setSelectedPlanPrice(plan.price);
+                  }
+                }}
                 className={`rounded-[14px] md:rounded-2xl p-3.5 md:p-6 border-[1.5px] cursor-pointer transition-all duration-200 flex flex-col gap-1.5 md:gap-2.5 ${
                   plan.vip
                     ? `bg-[#111] text-white ${
@@ -273,8 +282,13 @@ export function AdsPage() {
                     type="number"
                     min={0}
                     max={20}
+                    step={1}
                     value={linksCount}
                     onChange={(e) => setLinksCount(e.target.value)}
+                    onBlur={() => {
+                      const parsed = Number.parseInt(linksCount, 10);
+                      setLinksCount(String(Math.max(0, Math.min(20, Number.isFinite(parsed) ? parsed : 0))));
+                    }}
                     className="w-full bg-white border border-[#d4d8e4] rounded-[10px] px-3 md:px-3.5 py-2.5 md:py-[11px] text-[13.5px] md:text-sm text-[var(--ink)] outline-none focus:border-[var(--cobalt)] focus:ring-3 focus:ring-[#2f63ff]/12 tabular-nums"
                   />
                 </div>

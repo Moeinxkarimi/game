@@ -21,6 +21,7 @@ import {
   isRecord,
   normalizeAddresses,
   sanitizeCart,
+  uniqueById,
 } from '../utils/validation';
 import { resolveLocationHash } from '../utils/navigation';
 
@@ -80,11 +81,11 @@ function readPersisted(): PersistedState {
 
     return {
       cart,
-      orders: Array.isArray(parsed.orders) ? parsed.orders.slice(0, 100).filter(isOrderItem) : undefined,
+      orders: Array.isArray(parsed.orders) ? uniqueById(parsed.orders.slice(0, 100).filter(isOrderItem)) : undefined,
       profile,
       addresses: normalizeAddresses(parsed.addresses),
       tournaments: Array.isArray(parsed.tournaments)
-        ? parsed.tournaments.slice(0, 100).filter(isTournamentItem)
+        ? uniqueById(parsed.tournaments.slice(0, 100).filter(isTournamentItem))
         : undefined,
       clubPoints: typeof parsed.clubPoints === 'number' &&
         Number.isSafeInteger(parsed.clubPoints) &&

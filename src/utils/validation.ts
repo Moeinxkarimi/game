@@ -95,7 +95,7 @@ export function sanitizeCart(
 
 export function normalizeAddresses(value: unknown): AddressItem[] | undefined {
   if (!Array.isArray(value)) return undefined;
-  const valid = value.filter(isAddressItem).slice(0, 20);
+  const valid = value.slice(0, 100).filter(isAddressItem).slice(0, 20);
   if (!valid.length) return undefined;
 
   const defaultIndex = valid.findIndex((address) => address.isDefault);

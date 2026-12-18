@@ -111,14 +111,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }
     };
     window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
+    window.addEventListener('popstate', onHashChange);
+    return () => {
+      window.removeEventListener('hashchange', onHashChange);
+      window.removeEventListener('popstate', onHashChange);
+    };
   }, []);
 
   const navigate = (page: PageRoute, sectionId?: string) => {
     setActivePage(page);
     setIsCartOpen(false);
     if (window.location.hash !== `#${page}`) {
-      window.history.replaceState(null, '', `#${page}`);
+      window.history.pushState(null, '', `#${page}`);
     }
     if (sectionId) {
       window.setTimeout(() => {

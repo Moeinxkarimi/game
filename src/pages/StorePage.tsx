@@ -124,6 +124,12 @@ export function StorePage() {
         </article>
       </section>
 
+      <div role="note" className="max-w-[1312px] mx-auto px-4 md:px-10">
+        <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs md:text-sm leading-6 text-amber-900">
+          این فروشگاه در حال حاضر پیش‌نمایش است؛ قیمت و موجودی محصولات نمونه‌اند و پرداخت یا ارسال آنلاین هنوز فعال نیست.
+        </p>
+      </div>
+
       {/* CONTROLS */}
       <section id="catalog" className="max-w-[1312px] mx-auto px-4 md:px-10 pt-0 pb-5 md:pt-3 md:pb-7">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 md:gap-4 p-3.5 md:px-5 md:py-[18px] bg-[var(--surface)] border border-[var(--border)] rounded-[14px]">
